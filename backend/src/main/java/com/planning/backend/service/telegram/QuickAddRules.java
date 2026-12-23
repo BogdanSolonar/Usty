@@ -46,7 +46,7 @@ final class QuickAddRules {
             return Result.error("Тут кілька фото одразу. Надішли, будь ласка, лише одне фото з підписом.\n\n" + FORMAT);
         }
         if (message.photo() == null) {
-            if (message.document()) {
+            if (message.document() != null) {
                 return Result.error("Фото надіслано файлом. Надішли його як звичайне фото "
                         + "(не «як файл») і додай підпис.\n\n" + FORMAT);
             }

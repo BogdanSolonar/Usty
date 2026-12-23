@@ -65,24 +65,43 @@ public class DatePhotoService {
         List<DatePhotoResponse> saved = new ArrayList<>();
         for (MultipartFile file : files) {
             String url = imageStorage.saveUpload(file, Folder.DATE_PHOTOS);
-            PhotoQualityService.Result result;
-            try {
-                result = quality.analyze(imageStorage.toLocalFile(url));
-            } catch (IOException e) {
-                imageStorage.deleteIfLocal(url); // файл не читається як зображення — не зберігаємо
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Could not read image " + file.getOriginalFilename());
-            }
-            DatePhoto photo = new DatePhoto();
-            photo.setDate(date);
-            photo.setUploadedBy(me);
-            photo.setPhotoUrl(url);
-            photo.setQualityScore(result.score());
-            photo.setQualityBreakdown(json.writeValueAsString(result.breakdown()));
-            photo.setQualityVerdict(result.verdict());
-            date.getPhotos().add(photo);
-            saved.add(toResponse(photos.save(photo)));
+            saved.add(toResponse(attach(date, me, url, file.getOriginalFilename())));
         }
         return saved;
+    }
+
+    // Фото з Telegram-бота до реалізованого побачення пари uploader'а. Повертає, скільки тепер фото
+    // в галереї. 404 — побачення немає в цій парі, 409 — воно вже не реалізоване.
+    @Transactional
+    public int addFromTelegram(User uploader, Long dateId, byte[] bytes) throws IOException {
+        DateIdea date = dates.findByIdAndCouple_Id(dateId, uploader.getCoupleId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Date " + dateId + " not found"));
+        if (date.getStatus() != DateStatus.COMPLETED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Photos can be added only to a completed date");
+        }
+        String url = imageStorage.saveFromTelegram(bytes, Folder.DATE_PHOTOS);
+        attach(date, uploader, url, "telegram photo");
+        return date.getPhotos().size();
+    }
+
+    // Оцінка якості й запис фото в галерею побачення
+    private DatePhoto attach(DateIdea date, User uploader, String url, String name) {
+        PhotoQualityService.Result result;
+        try {
+            result = quality.analyze(imageStorage.toLocalFile(url));
+        } catch (IOException e) {
+            imageStorage.deleteIfLocal(url); // файл не читається як зображення — не зберігаємо
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Could not read image " + name);
+        }
+        DatePhoto photo = new DatePhoto();
+        photo.setDate(date);
+        photo.setUploadedBy(uploader);
+        photo.setPhotoUrl(url);
+        photo.setQualityScore(result.score());
+        photo.setQualityBreakdown(json.writeValueAsString(result.breakdown()));
+        photo.setQualityVerdict(result.verdict());
+        date.getPhotos().add(photo);
+        return photos.save(photo);
     }
 
     // Видалити фото може лише той, хто його завантажив

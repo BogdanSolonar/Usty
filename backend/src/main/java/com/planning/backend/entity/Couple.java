@@ -33,6 +33,14 @@ public class Couple {
     @Column(name = "milestone_notified_on")
     private LocalDate milestoneNotifiedOn;
 
+    // Коли бот надішле наступне питання тижня (випадковий момент наступного тижня)
+    @Column(name = "next_question_at")
+    private Instant nextQuestionAt;
+
+    // Коли бот востаннє надіслав "спогад дня" — щоб не повторювати того ж дня
+    @Column(name = "memory_notified_on")
+    private LocalDate memoryNotifiedOn;
+
     @PrePersist
     void onCreate() {
         if (createdAt == null) {
@@ -62,5 +70,21 @@ public class Couple {
 
     public void setMilestoneNotifiedOn(LocalDate milestoneNotifiedOn) {
         this.milestoneNotifiedOn = milestoneNotifiedOn;
+    }
+
+    public Instant getNextQuestionAt() {
+        return nextQuestionAt;
+    }
+
+    public void setNextQuestionAt(Instant nextQuestionAt) {
+        this.nextQuestionAt = nextQuestionAt;
+    }
+
+    public LocalDate getMemoryNotifiedOn() {
+        return memoryNotifiedOn;
+    }
+
+    public void setMemoryNotifiedOn(LocalDate memoryNotifiedOn) {
+        this.memoryNotifiedOn = memoryNotifiedOn;
     }
 }

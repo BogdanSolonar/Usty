@@ -75,7 +75,7 @@ public class NotificationService {
     }
 
     private void deliver(String text, List<Long> chatIds) {
-        if (!telegram.isEnabled() || chatIds.isEmpty()) {
+        if (!telegram.isActive() || chatIds.isEmpty()) {
             log.info("No Telegram recipients: skipping notification");
             return;
         }

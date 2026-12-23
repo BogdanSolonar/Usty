@@ -26,6 +26,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 import com.planning.backend.client.TelegramClient;
 import com.planning.backend.client.TelegramClient.Callback;
+import com.planning.backend.client.TelegramClient.Document;
 import com.planning.backend.client.TelegramClient.Message;
 import com.planning.backend.client.TelegramClient.Photo;
 import com.planning.backend.dto.EntryRequest;
@@ -76,7 +77,7 @@ class QuickAddServiceTest {
     }
 
     private static Message photo(String caption) {
-        return new Message(10, CHAT, true, null, caption, new Photo("file-1", 1000L), null, false);
+        return new Message(10, CHAT, true, null, caption, new Photo("file-1", 1000L), null, null);
     }
 
     private static Callback click(String data) {
@@ -96,11 +97,11 @@ class QuickAddServiceTest {
 
     @Test
     void invalidInputsAreRejectedWithReason() {
-        assertThat(QuickAddRules.check(new Message(1, CHAT, true, null, "Каток", new Photo("f", 1L), "album-1", false))
+        assertThat(QuickAddRules.check(new Message(1, CHAT, true, null, "Каток", new Photo("f", 1L), "album-1", null))
                 .error()).contains("лише одне фото");
-        assertThat(QuickAddRules.check(new Message(1, CHAT, true, null, "Каток", null, null, true)).error())
+        assertThat(QuickAddRules.check(new Message(1, CHAT, true, null, "Каток", null, null, new Document("f", "image/jpeg", 1L))).error())
                 .contains("файлом");
-        assertThat(QuickAddRules.check(new Message(1, CHAT, true, "Каток", null, null, null, false)).error())
+        assertThat(QuickAddRules.check(new Message(1, CHAT, true, "Каток", null, null, null, null)).error())
                 .startsWith("Бракує фото");
         assertThat(QuickAddRules.check(photo("   ")).error()).startsWith("Бракує підпису");
         assertThat(QuickAddRules.check(photo(null)).error()).startsWith("Бракує підпису");
@@ -108,7 +109,7 @@ class QuickAddServiceTest {
         assertThat(QuickAddRules.check(photo("💞".repeat(50))).valid()).isTrue(); // емодзі — один символ
         assertThat(QuickAddRules.check(photo("Каток\n" + "а".repeat(1001))).error()).contains("Опис задовгий");
         assertThat(QuickAddRules.check(new Message(1, CHAT, true, null, "Каток", new Photo("f", 11L * 1024 * 1024),
-                null, false)).error()).contains("завелике");
+                null, null)).error()).contains("завелике");
     }
 
     // --- сценарії
@@ -135,8 +136,8 @@ class QuickAddServiceTest {
 
     @Test
     void albumIsExplainedOnlyOnce() {
-        Message first = new Message(10, CHAT, true, null, "Каток", new Photo("a", 1L), "album-1", false);
-        Message second = new Message(11, CHAT, true, null, null, new Photo("b", 1L), "album-1", false);
+        Message first = new Message(10, CHAT, true, null, "Каток", new Photo("a", 1L), "album-1", null);
+        Message second = new Message(11, CHAT, true, null, null, new Photo("b", 1L), "album-1", null);
 
         service.onMessage(first, marichka);
         service.onMessage(second, marichka);

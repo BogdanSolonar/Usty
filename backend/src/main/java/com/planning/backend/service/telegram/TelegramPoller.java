@@ -4,23 +4,17 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 
 import com.planning.backend.client.TelegramClient;
-import com.planning.backend.client.TelegramClient.Message;
 import com.planning.backend.client.TelegramClient.Update;
 
 // Як бекенд "чує" бота: long polling.
 //
-// Окремий фоновий потік постійно питає Telegram "чи є нові повідомлення?" (getUpdates, чекає до 25 с).
-// Нове повідомлення в особистому чаті:
-//   /start <код>                        -> InviteService (прив'язка Telegram і пароль);
-//   від уже прив'язаної людини         -> QuickAddService (фото з підписом -> запис у спільну банку);
-//   від незнайомця                      -> InviteService (підказка про запрошення).
-// Натискання кнопок під відповіддю бота -> QuickAddService. Групові чати бот ігнорує.
+// Окремий фоновий потік постійно питає Telegram "чи є нові повідомлення?" (getUpdates, чекає до 25 с)
+// і віддає кожне оновлення в BotRouter: меню, швидке додавання, фото до побачення, питання тижня, запрошення.
 // Публічна адреса чи HTTPS (як для webhook) не потрібні — працює й на локальному комп'ютері.
 // Якщо бекенд був вимкнений, Telegram зберігає повідомлення до 24 годин, і вони обробляться після запуску.
 //
@@ -33,18 +27,15 @@ public class TelegramPoller implements SmartLifecycle {
     private static final int LONG_POLL_SECONDS = 25;
 
     private final TelegramClient telegram;
-    private final InviteService invites;
-    private final QuickAddService quickAdd;
+    private final BotRouter router;
     private final boolean enabled;
     private volatile boolean running;
     private Thread thread;
 
-    public TelegramPoller(TelegramClient telegram, InviteService invites, QuickAddService quickAdd,
-            @Value("${telegram.polling-enabled:true}") boolean pollingEnabled) {
+    public TelegramPoller(TelegramClient telegram, BotRouter router) {
         this.telegram = telegram;
-        this.invites = invites;
-        this.quickAdd = quickAdd;
-        this.enabled = pollingEnabled && telegram.isEnabled();
+        this.router = router;
+        this.enabled = telegram.isActive();
     }
 
     @Override
@@ -52,6 +43,11 @@ public class TelegramPoller implements SmartLifecycle {
         if (!enabled) {
             log.info("Telegram bot polling is off (no bot token or telegram.polling-enabled=false)");
             return;
+        }
+        try {
+            telegram.setCommands(BotMenu.COMMANDS); // меню "/" у Telegram
+        } catch (RuntimeException e) {
+            log.warn("Could not register Telegram bot commands: {}", e.getMessage());
         }
         running = true;
         thread = new Thread(this::loop, "telegram-poller");
@@ -96,27 +92,7 @@ public class TelegramPoller implements SmartLifecycle {
 
     private void process(Update update) {
         try {
-            if (update.callback() != null) {
-                quickAdd.onChoice(update.callback());
-                return;
-            }
-            Message message = update.message();
-            if (message == null || message.chatId() == null || !message.privateChat()) {
-                return; // службове оновлення або груповий чат
-            }
-            String text = message.text();
-            if (text == null || !text.startsWith("/start ")) {
-                var author = quickAdd.linkedUser(message.chatId());
-                if (author.isPresent()) {
-                    quickAdd.onMessage(message, author.get());
-                    return;
-                }
-            }
-            InviteService.Reply reply = invites.handle(message.chatId(), text);
-            telegram.sendMessage(message.chatId(), reply.text());
-            if (reply.deliveredUserId() != null) {
-                invites.markDelivered(reply.deliveredUserId());
-            }
+            router.handle(update);
         } catch (RuntimeException e) {
             // пароль не надіслано -> код запрошення лишається дійсним, можна натиснути /start ще раз
             log.warn("Could not handle Telegram update {}: {}", update.updateId(), e.getMessage());

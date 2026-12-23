@@ -90,14 +90,33 @@ public class ImageStorageService {
         return save(new ByteArrayInputStream(image.bytes()), image.contentType(), Folder.COVERS);
     }
 
-    // Фото, надіслане боту в Telegram (стиснені фото там завжди JPEG) — обкладинка нового запису
+    // Фото, надіслане боту в Telegram — обкладинка нового запису (швидке додавання)
     public String saveFromTelegram(byte[] bytes) throws IOException {
-        boolean jpeg = bytes.length > 3 && (bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8
-                && (bytes[2] & 0xFF) == 0xFF;
-        if (bytes.length > MAX_BYTES || !jpeg) {
-            throw badRequest("The Telegram photo is not a JPEG image");
+        return saveFromTelegram(bytes, Folder.COVERS);
+    }
+
+    // Фото з Telegram у потрібну папку. Тип визначаємо за самими байтами (стиснені фото — JPEG,
+    // "як файл" можуть прийти й PNG/WEBP); усе інше відкидаємо.
+    public String saveFromTelegram(byte[] bytes, Folder folder) throws IOException {
+        String type = imageType(bytes);
+        if (bytes.length > MAX_BYTES || type == null) {
+            throw badRequest("The Telegram file is not a JPG, PNG or WEBP image");
         }
-        return save(new ByteArrayInputStream(bytes), "image/jpeg", Folder.COVERS);
+        return save(new ByteArrayInputStream(bytes), type, folder);
+    }
+
+    private static String imageType(byte[] b) {
+        if (b.length > 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF) {
+            return "image/jpeg";
+        }
+        if (b.length > 8 && (b[0] & 0xFF) == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G') {
+            return "image/png";
+        }
+        if (b.length > 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F'
+                && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P') {
+            return "image/webp";
+        }
+        return null;
     }
 
     // Шлях на диску для нашого "/uploads/..." (null — якщо посилання зовнішнє або підозріле)

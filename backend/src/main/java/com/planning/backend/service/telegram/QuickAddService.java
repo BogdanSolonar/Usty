@@ -105,10 +105,6 @@ public class QuickAddService {
     // Повідомлення від прив'язаного користувача (не /start <код>)
     public void onMessage(Message message, User author) {
         long chatId = message.chatId();
-        if (message.photo() == null && !message.document() && isHelp(message.text())) {
-            telegram.sendMessage(chatId, "Привіт, " + author.getName() + "! 💞\n\n" + QuickAddRules.FORMAT);
-            return;
-        }
         if (message.mediaGroupId() != null && message.mediaGroupId().equals(lastRejectedAlbum)) {
             return; // решта фото того самого альбому — уже пояснили
         }
@@ -226,10 +222,6 @@ public class QuickAddService {
 
     private static Button button(Target target, long draftId) {
         return new Button(target.button, PREFIX + draftId + ":" + target.code);
-    }
-
-    private static boolean isHelp(String text) {
-        return text != null && (text.strip().equals("/help") || text.strip().equals("/start"));
     }
 
     // Прибрати кнопки (і, якщо є, замінити текст), щоб натиснути вдруге вже не було на що

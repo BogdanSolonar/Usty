@@ -1,5 +1,6 @@
 package com.planning.backend.repository;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +23,9 @@ public interface DateRepository extends JpaRepository<DateIdea, Long> {
 
     // Усі побачення пари (видалення пари)
     List<DateIdea> findByCouple_Id(Long coupleId);
+
+    // "Спогад дня": реалізовані побачення пари, проведені саме в ці дні (місяць, пів року, роки тому)
+    List<DateIdea> findByCouple_IdAndStatusAndCompletedAtIn(Long coupleId, DateStatus status, Collection<LocalDate> days);
 
     // Для статистики: скільки ідей додав користувач
     long countByCreatedBy_Id(Long userId);

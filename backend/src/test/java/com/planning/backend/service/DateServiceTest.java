@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -16,6 +17,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
@@ -38,8 +40,10 @@ class DateServiceTest {
     private final DateRepository dates = mock(DateRepository.class);
     private final CurrentUser currentUser = mock(CurrentUser.class);
     private final NotificationService notifications = mock(NotificationService.class);
+    private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final DateService service = new DateService(dates, currentUser, mock(ImageStorageService.class),
-            mock(DatePhotoService.class), notifications, mock(ImageSizeService.class));
+            mock(DatePhotoService.class), notifications, mock(ImageSizeService.class),
+            events);
 
     private final Couple couple = new Couple();
     private final User bodya = user(1L, "Бодя", PartnerRole.HE);
@@ -176,6 +180,24 @@ class DateServiceTest {
         DateResponse done = service.complete(11L, new CompleteRequest(LocalDate.now(), new PlaceRequest(49.84, 24.03)));
         assertThat(done.latitude()).isEqualTo(49.84);
         assertThat(service.setPlace(11L, new PlaceRequest(null, null)).latitude()).isNull();
+    }
+
+    @Test
+    void botIdeasKeepTheSecret() {
+        // партнер бачить заплановане для нього таємне побачення як звичайну ідею
+        assertThat(service.ideaTitlesFor(marichka)).containsExactly("Вечеря на даху", "Кіно");
+        // ініціатор знає, що воно вже заплановане, — серед ідей його немає
+        assertThat(service.ideaTitlesFor(bodya)).containsExactly("Кіно");
+    }
+
+    @Test
+    void completingAsksForPhotosOnlyOnce() {
+        login(bodya);
+
+        service.complete(11L, new CompleteRequest(LocalDate.now(), null));
+        service.complete(11L, new CompleteRequest(LocalDate.now().minusDays(1), null)); // виправили дату
+
+        verify(events, times(1)).publishEvent(new DateCompleted(11L, 7L));
     }
 
     private void login(User user) {

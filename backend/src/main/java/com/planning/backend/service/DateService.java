@@ -7,6 +7,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,15 +50,18 @@ public class DateService {
     private final DatePhotoService photoService;
     private final NotificationService notifications;
     private final ImageSizeService imageSizes;
+    private final ApplicationEventPublisher events;
 
     public DateService(DateRepository dates, CurrentUser currentUser, ImageStorageService imageStorage,
-            DatePhotoService photoService, NotificationService notifications, ImageSizeService imageSizes) {
+            DatePhotoService photoService, NotificationService notifications, ImageSizeService imageSizes,
+            ApplicationEventPublisher events) {
         this.dates = dates;
         this.currentUser = currentUser;
         this.imageStorage = imageStorage;
         this.photoService = photoService;
         this.notifications = notifications;
         this.imageSizes = imageSizes;
+        this.events = events;
     }
 
     // Активні: спершу заплановані (найближчі першими), потім ідеї (нові першими)
@@ -90,6 +94,17 @@ public class DateService {
         return dates.findByCouple_IdAndStatusOrderByCompletedAtDescIdDesc(me.getCoupleId(), DateStatus.COMPLETED)
                 .stream()
                 .map(d -> toResponse(d, me))
+                .toList();
+    }
+
+    // Назви ідей пари для Telegram-бота (нові першими). Як і на сайті, чуже таємне побачення
+    // лишається тут звичайною ідеєю — партнер не дізнається, що його вже заплановано.
+    @Transactional(readOnly = true)
+    public List<String> ideaTitlesFor(User me) {
+        return dates.findByCouple_IdAndStatusInOrderByCreatedAtDesc(me.getCoupleId(),
+                        EnumSet.of(DateStatus.IDEA, DateStatus.PLANNED)).stream()
+                .filter(d -> d.getStatus() == DateStatus.IDEA || hiddenFrom(d, me))
+                .map(DateIdea::getTitle)
                 .toList();
     }
 
@@ -184,6 +199,7 @@ public class DateService {
         if (request.completedAt().isAfter(LocalDate.now())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Completion date is in the future");
         }
+        boolean justCompleted = date.getStatus() != DateStatus.COMPLETED;
         User me = currentUser.get();
         if (date.getInitiatedBy() == null) {
             date.setInitiatedBy(me);
@@ -193,6 +209,9 @@ public class DateService {
         date.setSecret(false);
         if (request.place() != null) {
             date.setPlace(request.place().latitude(), request.place().longitude());
+        }
+        if (justCompleted) {
+            events.publishEvent(new DateCompleted(date.getId(), me.getCoupleId())); // бот попросить фото
         }
         return toResponse(date, me);
     }
