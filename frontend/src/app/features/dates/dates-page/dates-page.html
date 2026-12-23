@@ -1,6 +1,6 @@
 <app-page-hero [category]="info">
-  <a class="btn btn-glass" routerLink="/c/dates/history"><span class="ico" aria-hidden="true">🕓</span> Історія</a>
-  <button class="btn btn-glass" type="button" (click)="open('stats')"><span class="ico" aria-hidden="true">✨</span> Статистика</button>
+  <a class="btn btn-ghost" routerLink="/c/dates/history">Історія</a>
+  <button class="btn btn-ghost" type="button" (click)="open('stats')">Статистика</button>
   <button class="btn btn-primary" type="button" (click)="open('form')"><span class="ico" aria-hidden="true">＋</span> Створити</button>
 </app-page-hero>
 
@@ -12,11 +12,17 @@
       <div class="layout">
         <!-- Ліворуч: ідеї плитками -->
         <section class="ideas">
-          <h2 class="section-title">💡 Ідеї <span class="count">{{ ideas().length }}</span></h2>
+          <h2 class="section-title">Ідеї <span class="count num">{{ ideas().length }}</span></h2>
           @if (ideas().length) {
-            <div class="cards">
-              @for (d of ideas(); track d.id; let i = $index) {
-                <app-date-tile [date]="d" [index]="i" (open)="open('details', d)" (realize)="open('plan', d)" />
+            <div appMasonry="dates">
+              @for (d of ideas(); track d.id) {
+                <app-date-tile
+                  [appMasonryTile]="cover(d)"
+                  [tileSize]="coverSize(d)"
+                  [date]="d"
+                  (open)="open('details', d)"
+                  (realize)="open('plan', d)"
+                />
               }
             </div>
           } @else if (loaded()) {
@@ -30,7 +36,7 @@
 
         <!-- Праворуч: календарик + заплановані -->
         <aside class="side">
-          <app-planned-panel [dates]="planned()" (open)="open('details', $event)" />
+          <app-planned-panel [dates]="planned()" (open)="open($event.hidden ? 'secret' : 'details', $event)" />
         </aside>
       </div>
     }
@@ -48,6 +54,9 @@
       (completed)="onCompleted($event)"
       (deleted)="onDeleted($event)"
     />
+  }
+  @case ('secret') {
+    <app-secret-details [date]="selected()!" (closed)="closeModal()" />
   }
   @case ('form') {
     <app-entry-form

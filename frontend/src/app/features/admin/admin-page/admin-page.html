@@ -1,5 +1,5 @@
 <app-page-hero [category]="hero" [morph]="false">
-  <button class="btn btn-primary" type="button" (click)="openCreate()"><span class="ico" aria-hidden="true">💞</span> Створити нову пару</button>
+  <button class="btn btn-primary" type="button" (click)="openCreate()">Створити нову пару</button>
 </app-page-hero>
 
 <main class="admin-bg">
@@ -10,7 +10,7 @@
       @if (overview(); as o) {
         <app-usage-summary [overview]="o" />
       }
-      <h2 class="section-title">👥 Пари <span class="count">{{ couples().length }}</span>
+      <h2 class="section-title">Пари <span class="count">{{ couples().length }}</span>
         <small class="muted">· {{ usersCount() }} користувачів</small>
       </h2>
       <div class="list">
@@ -30,7 +30,7 @@
 @if (created(); as c) {
   <app-modal size="wide" (closed)="created.set(null)">
     <div class="modal-body">
-      <h2 class="form-heading">🎉 Пару створено!</h2>
+      <h2 class="form-heading">Пару створено!</h2>
       <p class="muted intro">
         Надішліть кожному <strong>його</strong> посилання на бота — після «Start» бот сам надішле пароль.
         Або передайте пароль вручну. Пароль зникне з цієї сторінки, щойно людина його отримає чи вперше увійде.

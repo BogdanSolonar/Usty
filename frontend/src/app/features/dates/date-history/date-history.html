@@ -16,14 +16,29 @@
         <p>Тут з'являться побачення, позначені як «Реалізовано»</p>
       </div>
     } @else if (dates().length) {
-      <h2 class="section-title">✅ Реалізовані <span class="count">{{ dates().length }}</span></h2>
+      <h2 class="section-title">Реалізовані <span class="count num">{{ dates().length }}</span></h2>
     }
 
-    <div class="cards">
-      @for (d of dates(); track d.id; let i = $index) {
-        <app-date-tile [date]="d" [index]="i" (open)="openDetails(d)" />
-      }
-    </div>
+    @if (dates().length) {
+      <ul class="rows history">
+        @for (d of dates(); track d.id) {
+          <li>
+            <button type="button" class="row" (click)="openDetails(d)">
+              @if (cover(d); as url) {
+                <img class="row-thumb" [src]="url" alt="" loading="lazy" (error)="$any($event.target).style.visibility = 'hidden'" />
+              } @else {
+                <span class="row-thumb placeholder" aria-hidden="true">🌹</span>
+              }
+              <span class="row-body">
+                <span class="row-title">{{ d.title }}</span>
+                <span class="row-meta">{{ d.completedAt | date: 'd MMMM y' }} · {{ d.photos.length }} фото</span>
+              </span>
+              <app-user-avatar [user]="d.createdBy" [size]="28" />
+            </button>
+          </li>
+        }
+      </ul>
+    }
   </div>
 </main>
 

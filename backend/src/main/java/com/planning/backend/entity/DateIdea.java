@@ -70,6 +70,11 @@ public class DateIdea {
     @Column(name = "completed_at")
     private LocalDate completedAt;
 
+    // Таємне побачення: партнер бачить лише дату й підказку, а що саме — дізнається після "Реалізовано".
+    // Default у самій колонці, щоб ddl-auto зміг додати її до наявних рядків.
+    @Column(name = "secret", nullable = false, columnDefinition = "boolean default false not null")
+    private boolean secret;
+
     // фото з побачення (таблиця date_photos); видаляються разом із побаченням
     @OneToMany(mappedBy = "date", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("uploadedAt ASC")
@@ -172,6 +177,14 @@ public class DateIdea {
 
     public void setCompletedAt(LocalDate completedAt) {
         this.completedAt = completedAt;
+    }
+
+    public boolean isSecret() {
+        return secret;
+    }
+
+    public void setSecret(boolean secret) {
+        this.secret = secret;
     }
 
     public List<DatePhoto> getPhotos() {

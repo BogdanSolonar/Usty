@@ -110,6 +110,7 @@ For schema or data changes Hibernate can't do (dropping a column, backfilling), 
 
 ### Uploads
 
+- `ImageSizeService` reads width/height from the file header of our `/uploads` images (cached by URL; file names are random and never overwritten) and fills `ImageSize` in responses: `DateResponse.coverSize`, `DatePhotoResponse.size`, `WishlistItemResponse.imageSize`, `DreamResponse.imageSize`. It is null when unreadable (e.g. WEBP); the frontend then measures the photo on load. Nothing is stored in the DB.
 - `ImageStorageService` writes files to `uploads.dir` (`UPLOADS_DIR`) in subfolders `avatars/`, `covers/` and `date-photos/`. `WebConfig` serves them at `/uploads/**`.
 - The DB stores relative `/uploads/...` URLs.
 - Deleting a couple removes its files only after the transaction commits (`TransactionSynchronization`).
@@ -122,7 +123,10 @@ For schema or data changes Hibernate can't do (dropping a column, backfilling), 
   - All API calls use relative `/api/...` URLs; same origin everywhere, so there is no CORS.
 - `shared/`: reusable UI.
   - `modal/`: stacked modals; a static open-modal list drives z-index, Esc closes only the top modal, body scroll is restored only when no modals remain.
-  - `page-hero/`: the slim blurred header used by every section; action buttons are projected, and icons wrapped in `<span class="ico">` hide on narrow screens.
+  - `page-hero/`: the sticky opaque toolbar used by every section (back button, small section thumbnail that carries the view-transition morph, title); action buttons are projected, and icons wrapped in `<span class="ico">` hide on narrow screens.
+  - Design tokens live in `src/styles.css`: a calm atmospheric canvas (blush/rose-peach fading into warm ivory/sand, low contrast, faint film grain), one raspberry accent (`--accent`, `--accent-tint`, `--accent-ring`) only for primary CTAs and active/selected states, one font (Geist) everywhere, `--spring` easing.
+  - Three component roles, each with its own primitive: media tiles (`shared/styles/media-tile.css`: full-bleed photo, bottom scrim, title over the photo), surface cards (white or `--surface-2` with `--card-border` + soft `--shadow`), list rows (`shared/styles/list-row.css`: small thumbnail, title, one meta line). No glass, neon borders, decorative blobs or emoji in controls. The home screen and login deliberately keep the original blurred-photo look.
+  - `masonry/`: the photo-tile mosaic for dates, wishlist and dreams. `masonry-layout.ts` is a pure, deterministic engine (variant per aspect ratio within preset bounds, rhythm beats for portrait/square tiles, left-column tiles bleeding past the grid's left edge (only into free space, never on phones), shortest-column placement, 2-column wide tiles only for panoramas ≥ 2:1); `masonry-presets.ts` holds the per-section rhythm; `[appMasonry]` / `[appMasonryTile]` place tiles in a CSS grid with explicit rows, so height is reserved before images load. Columns: 1 below 560px, 2 below 900px, otherwise 3+.
   - Also `calendar/`, `user-avatar/`, `photo-picker/`, `entry-form/`, `entry-details/`.
 - `features/`: `login`, `home` (couple bar + profile menu), `dates` (ideas + planned panel, plan/complete dialogs, history, stats), `wishlist`, `dreams`, `admin`.
 - Date lifecycle: `DateStatus` `IDEA → PLANNED → COMPLETED`.

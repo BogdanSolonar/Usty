@@ -10,7 +10,7 @@
   place-items: center;
   height: clamp(120px, 22vh, 200px);
   font-size: 72px;
-  background: linear-gradient(135deg, #f8d7e3, #e7d8f5);
+  background: var(--accent-soft);
 }
 
 .details-date {
@@ -38,7 +38,7 @@
   margin-top: 20px;
   padding: 16px;
   border-radius: 14px;
-  background: #fdecec;
+  background: var(--surface-2);
 }
 
 .confirm-box p {

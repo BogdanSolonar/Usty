@@ -14,10 +14,10 @@
   min-width: 0;
   margin: 0;
   padding: 14px 16px 4px;
-  border: 1px solid #f1e5eb;
+  border: 1px solid var(--line);
   border-top: 4px solid var(--partner-color);
   border-radius: 16px;
-  background: #fbf7f9;
+  background: var(--surface-2);
 }
 
 legend {

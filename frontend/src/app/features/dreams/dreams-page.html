@@ -2,11 +2,11 @@
   <button class="btn btn-primary" type="button" (click)="openCreate()"><span class="ico" aria-hidden="true">＋</span> Моя мрія</button>
 </app-page-hero>
 
-<main class="collection-bg" style="--tint-1: rgba(160, 190, 255, 0.45); --tint-2: rgba(255, 200, 230, 0.4)">
+<main class="collection-bg">
   <div class="page">
     <div class="tabs" role="tablist">
       <button class="tab text-only" type="button" role="tab" [class.active]="filter() === null" (click)="filter.set(null)">
-        ✨ Усі
+        Усі
       </button>
       @for (u of users(); track u.id) {
         <button
@@ -14,7 +14,7 @@
           type="button"
           role="tab"
           [class.active]="filter() === u.id"
-          [style.--tab-color]="u.color"
+
           (click)="filter.set(u.id)"
         >
           <app-user-avatar [user]="u" [size]="30" />
@@ -33,19 +33,21 @@
       </div>
     }
 
-    <div class="tiles">
-      @for (dream of dreams(); track dream.id; let i = $index) {
+    <div appMasonry="dreams">
+      @for (dream of dreams(); track dream.id) {
         <app-entry-tile
+          [appMasonryTile]="dream.imageUrl"
+          [tileSize]="dream.imageSize"
           [title]="dream.title"
           [imageUrl]="dream.imageUrl"
           emoji="✨"
-          [index]="i"
           [done]="dream.achieved"
+          [meta]="dream.achieved ? 'здійснилась ' + (dream.achievedAt | date: 'd MMMM y') : 'з ' + (dream.createdAt | date: 'd MMMM y')"
           (open)="openDetails(dream)"
         >
           <app-user-avatar tileCorner [user]="dream.createdBy" [size]="32" />
           @if (dream.achieved) {
-            <span tileBadge class="badge">✨ Здійснилось</span>
+            <span tileBadge class="badge">Здійснилось</span>
           }
         </app-entry-tile>
       }
@@ -72,11 +74,11 @@
         Мрія {{ whose(dream.createdBy) }}
       </span>
       @if (dream.achieved) {
-        <p class="done-line">✨ Здійснилась!</p>
+        <p class="done-line">Здійснилась!</p>
       }
     </div>
     <button detailsActions class="btn" type="button" [class.btn-success]="!dream.achieved" [class.btn-ghost]="dream.achieved" (click)="toggleAchieved(dream)">
-      {{ dream.achieved ? 'Ще не здійснилась' : '✨ Здійснилась!' }}
+      {{ dream.achieved ? 'Ще не здійснилась' : 'Здійснилась!' }}
     </button>
   </app-entry-details>
 }

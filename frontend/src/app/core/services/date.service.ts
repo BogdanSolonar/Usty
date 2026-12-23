@@ -31,9 +31,10 @@ export class DateService {
     return this.http.delete<void>(`/api/dates/${id}`);
   }
 
-  // "Реалізувати": дата + примітка. Бекенд надсилає сповіщення в Telegram.
-  plan(id: number, plannedDate: string, note: string): Observable<DateIdea> {
-    return this.http.post<DateIdea>(`/api/dates/${id}/plan`, { plannedDate, note });
+  // "Реалізувати": дата + примітка (+ таємне). Бекенд надсилає сповіщення в Telegram
+  // (для таємного — без назви).
+  plan(id: number, plannedDate: string, note: string, secret: boolean): Observable<DateIdea> {
+    return this.http.post<DateIdea>(`/api/dates/${id}/plan`, { plannedDate, note, secret });
   }
 
   cancelPlan(id: number): Observable<DateIdea> {

@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
@@ -11,6 +12,7 @@ import { WishlistService } from '../../core/services/wishlist.service';
 import { EntryDetails } from '../../shared/entry-details/entry-details';
 import { EntryForm } from '../../shared/entry-form/entry-form';
 import { EntryTile } from '../../shared/entry-tile/entry-tile';
+import { Masonry, MasonryTile } from '../../shared/masonry/masonry';
 import { PageHero } from '../../shared/page-hero/page-hero';
 import { UserAvatar } from '../../shared/user-avatar/user-avatar';
 
@@ -19,7 +21,7 @@ import { UserAvatar } from '../../shared/user-avatar/user-avatar';
 // Змінювати/видаляти можна лише свої, а позначити "Подаровано" — будь-хто.
 @Component({
   selector: 'app-wishlist-page',
-  imports: [PageHero, EntryTile, EntryDetails, EntryForm, UserAvatar],
+  imports: [PageHero, EntryTile, EntryDetails, EntryForm, UserAvatar, Masonry, MasonryTile, DatePipe],
   templateUrl: './wishlist-page.html',
   styleUrl: '../../shared/styles/collection-page.css',
 })
@@ -100,6 +102,11 @@ export class WishlistPage {
     this.selected.set(null);
     if (this.isMine()) this.items.update((list) => [saved, ...list]);
     else this.tab.set(saved.owner.id);
+  }
+
+  // швидка дія з плитки: позначити подарованим, не відкриваючи деталей
+  markFulfilled(item: WishlistItem) {
+    this.wishlistService.setFulfilled(item.id, true).subscribe((updated) => this.replace(updated));
   }
 
   toggleFulfilled(item: WishlistItem) {

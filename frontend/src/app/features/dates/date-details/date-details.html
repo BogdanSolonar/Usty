@@ -19,9 +19,12 @@
     </span>
 
     @if (d.status === 'PLANNED') {
-      <div class="state planned">
+      <div class="state planned" [class.secret]="d.secret">
         <div class="state-info">
-          <strong>📅 Заплановано на {{ d.plannedDate | date: 'EEEE, d MMMM y' }}</strong>
+          <strong>Заплановано на {{ d.plannedDate | date: 'EEEE, d MMMM y' }}</strong>
+          @if (d.secret) {
+            <span class="secret-note"><span class="secret-mark" aria-hidden="true">?</span> Таємне: партнер бачить лише дату й підказку</span>
+          }
           @if (d.initiatedBy; as who) {
             <span class="person small">
               <app-user-avatar [user]="who" [size]="22" />
@@ -41,7 +44,7 @@
 
     @if (d.status === 'COMPLETED') {
       <div class="state completed">
-        <strong>✅ Реалізовано {{ d.completedAt | date: 'd MMMM y' }}</strong>
+        <strong>Реалізовано {{ d.completedAt | date: 'd MMMM y' }}</strong>
         @if (d.initiatedBy; as who) {
           <span class="person small">
             <app-user-avatar [user]="who" [size]="22" />

@@ -29,11 +29,11 @@ import { User } from '../../core/models/user.model';
       overflow: hidden;
       background: var(--color);
       color: white;
-      box-shadow: 0 0 0 2px white, 0 2px 8px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), 0 1px 4px rgba(0, 0, 0, 0.16);
     }
     /* з фото: кольорова рамка всередині + біла обвідка зовні */
     :host(.has-photo) {
-      box-shadow: inset 0 0 0 calc(2px + var(--size) * 0.03) var(--color), 0 0 0 2px white, 0 2px 8px rgba(0, 0, 0, 0.25);
+      box-shadow: inset 0 0 0 calc(2px + var(--size) * 0.03) var(--color), 0 0 0 2px rgba(255, 255, 255, 0.7), 0 1px 4px rgba(0, 0, 0, 0.16);
     }
     img {
       width: 100%;

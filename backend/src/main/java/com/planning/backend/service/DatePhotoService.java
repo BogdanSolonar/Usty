@@ -35,15 +35,18 @@ public class DatePhotoService {
     private final ImageStorageService imageStorage;
     private final PhotoQualityService quality;
     private final JsonMapper json;
+    private final ImageSizeService imageSizes;
 
     public DatePhotoService(DateRepository dates, DatePhotoRepository photos, CurrentUser currentUser,
-            ImageStorageService imageStorage, PhotoQualityService quality, JsonMapper json) {
+            ImageStorageService imageStorage, PhotoQualityService quality, JsonMapper json,
+            ImageSizeService imageSizes) {
         this.dates = dates;
         this.photos = photos;
         this.currentUser = currentUser;
         this.imageStorage = imageStorage;
         this.quality = quality;
         this.json = json;
+        this.imageSizes = imageSizes;
     }
 
     // Додає фото до реалізованого побачення. Кожне фото одразу оцінюється (бал + вердикт),
@@ -99,7 +102,7 @@ public class DatePhotoService {
     DatePhotoResponse toResponse(DatePhoto p) {
         QualityBreakdown breakdown = p.getQualityBreakdown() == null ? null
                 : json.readValue(p.getQualityBreakdown(), QualityBreakdown.class);
-        return new DatePhotoResponse(p.getId(), p.getPhotoUrl(), UserResponse.from(p.getUploadedBy()),
+        return new DatePhotoResponse(p.getId(), p.getPhotoUrl(), imageSizes.sizeOf(p.getPhotoUrl()), UserResponse.from(p.getUploadedBy()),
                 p.getUploadedAt(), p.getQualityScore(), p.getQualityVerdict(), breakdown);
     }
 }

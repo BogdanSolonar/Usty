@@ -1,3 +1,4 @@
+import { ImageSize } from './image-size.model';
 import { User } from './user.model';
 
 // Побачення: ідея -> заплановано -> реалізовано (dto/date/DateResponse на бекенді)
@@ -16,6 +17,7 @@ export interface QualityBreakdown {
 export interface DatePhoto {
   id: number;
   photoUrl: string;
+  size: ImageSize | null;
   uploadedBy: User;
   uploadedAt: string;
   qualityScore: number;         // 1..100
@@ -28,12 +30,27 @@ export interface DateIdea {
   title: string;
   description: string | null;
   coverImageUrl: string | null;
+  coverSize: ImageSize | null;
   status: DateStatus;
-  createdAt: string;
+  createdAt: string;            // у прихованого (hidden) — null
   createdBy: User;
   plannedDate: string | null;   // "2026-12-05"
-  plannedNote: string | null;
+  plannedNote: string | null;   // у таємного — підказка для партнера
   initiatedBy: User | null;
   completedAt: string | null;   // "2026-12-05"
   photos: DatePhoto[];
+  secret: boolean;              // заплановане як таємне
+  // Чуже таємне побачення очима партнера: назва "Таємне побачення", без фото й опису, id від'ємний.
+  // Саму ідею бекенд тим часом віддає окремо — як звичайну ідею, щоб її не можна було вгадати.
+  hidden: boolean;
+}
+
+// Обкладинка побачення; у реалізованого без обкладинки — перше фото з побачення
+export function dateCover(d: DateIdea): string | null {
+  return d.coverImageUrl ?? d.photos[0]?.photoUrl ?? null;
+}
+
+// Розміри саме тієї картинки, яку повертає dateCover
+export function dateCoverSize(d: DateIdea): ImageSize | null {
+  return d.coverImageUrl ? d.coverSize : (d.photos[0]?.size ?? null);
 }

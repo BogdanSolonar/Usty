@@ -2,9 +2,8 @@
 .uploader {
   padding: 14px;
   border-radius: 18px;
-  background: linear-gradient(135deg, #fff1f5 0%, #fdf0e6 100%);
-  border: 1px solid #f6dbe4;
-  box-shadow: 0 6px 18px rgba(214, 51, 108, 0.08);
+  background: var(--surface-2);
+  border: var(--card-border);
 }
 
 .drop {
@@ -13,9 +12,9 @@
   align-items: center;
   gap: 14px;
   padding: 18px;
-  border: 2px dashed #e7a9c0;
+  border: 2px dashed var(--accent);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.75);
+  background: var(--surface);
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
@@ -23,8 +22,8 @@
 .drop:hover,
 .drop.dragging {
   border-color: var(--accent);
-  background: white;
-  box-shadow: 0 0 0 4px rgba(214, 51, 108, 0.12);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .drop.disabled {
@@ -40,9 +39,9 @@
   height: 52px;
   border-radius: 50%;
   color: white;
-  background: linear-gradient(135deg, #f06595, var(--accent));
-  box-shadow: 0 6px 14px rgba(214, 51, 108, 0.35);
-  transition: transform 0.3s ease;
+  background: var(--accent);
+  box-shadow: var(--shadow);
+  transition: transform var(--spring-time) var(--spring);
 }
 
 .drop:hover .drop-icon,
@@ -88,9 +87,9 @@
   aspect-ratio: 1;
   border-radius: 12px;
   overflow: hidden;
-  background: #eee;
-  box-shadow: 0 0 0 3px white, 0 4px 12px rgba(0, 0, 0, 0.15);
-  animation: preview-in 0.25s ease;
+  background: var(--line);
+  box-shadow: var(--shadow);
+  animation: preview-in var(--spring-time) var(--spring);
 }
 
 .preview img {
@@ -112,8 +111,8 @@
   height: 26px;
   border: none;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  background: var(--surface);
+  box-shadow: var(--shadow);
   cursor: pointer;
 }
 
@@ -153,7 +152,7 @@
   color: white;
   font-size: 11px;
   line-height: 1.25;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+  background: rgba(28, 25, 23, 0.72);
 }
 
 .actions {

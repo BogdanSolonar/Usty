@@ -11,9 +11,8 @@
   align-items: center;
   justify-content: center;
   padding: var(--gap);
-  background: rgba(29, 22, 32, 0.6);
-  backdrop-filter: blur(4px);
-  animation: fade-in 0.2s ease;
+  background: rgba(28, 25, 23, 0.45);
+  animation: fade-in var(--spring-time) var(--spring);
 }
 
 /* картка не вища за екран: прокручується вміст, а не вся картка */
@@ -24,11 +23,12 @@
   width: 100%;
   max-width: 560px;
   max-height: calc(100dvh - 2 * var(--gap));
-  border-radius: 22px;
+  border: var(--card-border);
+  border-radius: 18px;
   overflow: hidden;
-  background: var(--card);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
-  animation: pop-in 0.25s ease;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  animation: pop-in var(--spring-time) var(--spring);
 }
 
 .modal-card.narrow {
@@ -55,16 +55,16 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border: none;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-  font-size: 16px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: 15px;
   cursor: pointer;
 }
 
 .modal-close:hover {
-  background: white;
+  background: var(--surface-2);
 }
 
 @media (max-width: 500px) {
@@ -86,6 +86,6 @@
 @keyframes pop-in {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.97);
+    transform: translateY(10px) scale(0.98);
   }
 }

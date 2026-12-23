@@ -24,8 +24,8 @@ export class CoupleForm {
   she: PartnerForm = { name: '', nameGenitive: '', color: '#ec4899', password: '' };
 
   readonly partners = [
-    { key: 'he' as const, title: '👨 Хлопець', namePlaceholder: 'Андрій', genitivePlaceholder: 'Андрія' },
-    { key: 'she' as const, title: '👩 Дівчина', namePlaceholder: 'Олена', genitivePlaceholder: 'Олени' },
+    { key: 'he' as const, title: 'Хлопець', namePlaceholder: 'Андрій', genitivePlaceholder: 'Андрія' },
+    { key: 'she' as const, title: 'Дівчина', namePlaceholder: 'Олена', genitivePlaceholder: 'Олени' },
   ];
 
   saving = signal(false);

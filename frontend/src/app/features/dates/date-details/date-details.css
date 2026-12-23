@@ -31,13 +31,13 @@
 }
 
 .state.planned {
-  background: #fff4dc;
+  background: var(--surface-2);
 }
 
 .state.completed {
   flex-direction: column;
   gap: 0;
-  background: #e7f8ec;
+  background: var(--surface-2);
 }
 
 .state-actions {
@@ -75,14 +75,14 @@ h3 {
   border-radius: 12px;
   overflow: hidden;
   cursor: zoom-in;
-  background: #eee;
+  background: var(--line);
 }
 
 .gallery-item img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.4s;
+  transition: transform var(--spring-time) var(--spring);
 }
 
 .gallery-item:hover img {
@@ -110,7 +110,7 @@ h3 {
   place-items: center;
   padding: 20px;
   background: rgba(10, 6, 14, 0.85);
-  animation: fade 0.2s ease;
+  animation: fade var(--spring-time) var(--spring);
 }
 
 .lightbox-inner {
@@ -121,14 +121,14 @@ h3 {
   max-height: 100%;
   border-radius: 18px;
   overflow: hidden;
-  background: white;
+  background: var(--surface);
 }
 
 .lightbox-inner img {
   min-height: 0;
   max-height: 62vh;
   object-fit: contain;
-  background: #111;
+  background: var(--text);
 }
 
 .lightbox-close {
@@ -139,7 +139,7 @@ h3 {
   height: 36px;
   border: none;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--surface);
   cursor: pointer;
 }
 
@@ -173,7 +173,7 @@ h3 {
 .bar {
   height: 8px;
   border-radius: 99px;
-  background: #f1e6eb;
+  background: var(--line);
   overflow: hidden;
 }
 
@@ -181,7 +181,7 @@ h3 {
   display: block;
   height: 100%;
   border-radius: 99px;
-  background: linear-gradient(90deg, #f59eb8, var(--accent));
+  background: var(--accent);
 }
 
 .bar-value {
@@ -197,4 +197,31 @@ h3 {
   from {
     opacity: 0;
   }
+}
+
+/* Своє таємне побачення: тонований блок плану + пояснення */
+.state.planned.secret {
+  background: var(--accent-tint);
+  box-shadow: inset 0 0 0 1px var(--accent-ring);
+}
+
+.secret-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--accent-dark);
+}
+
+.secret-mark {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--accent);
 }

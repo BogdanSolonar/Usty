@@ -19,9 +19,9 @@
   border: none;
   border-radius: 12px;
   overflow: hidden;
-  background: #f1eaee;
+  background: var(--surface-2);
   cursor: pointer;
-  transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
+  transition: transform var(--spring-time) var(--spring), opacity 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
 }
 
 .suggestion:hover {
@@ -50,10 +50,7 @@
 .suggestion.selected {
   z-index: 1;
   transform: scale(1.05);
-  box-shadow:
-    0 0 0 3px white,
-    0 0 0 6px var(--accent),
-    0 8px 22px rgba(214, 51, 108, 0.4);
+  box-shadow: var(--shadow);
 }
 
 .check {
@@ -69,8 +66,8 @@
   font-size: 15px;
   font-weight: 800;
   background: var(--accent);
-  box-shadow: 0 0 0 2px white, 0 2px 8px rgba(0, 0, 0, 0.3);
-  animation: pop 0.25s ease;
+  box-shadow: var(--shadow);
+  animation: pop var(--spring-time) var(--spring);
 }
 
 /* сірі прямокутники, що "дихають", поки йде пошук */
@@ -92,9 +89,9 @@
   gap: 12px;
   margin-top: 4px;
   padding: 12px 14px;
-  border: 2px dashed #e7a9c0;
+  border: 2px dashed var(--accent);
   border-radius: 14px;
-  background: #fff6f9;
+  background: var(--surface-2);
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
@@ -102,8 +99,8 @@
 .upload:hover,
 .upload.dragging {
   border-color: var(--accent);
-  background: white;
-  box-shadow: 0 0 0 4px rgba(214, 51, 108, 0.1);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .upload-icon {
@@ -114,8 +111,8 @@
   height: 38px;
   border-radius: 50%;
   color: white;
-  background: linear-gradient(135deg, #f06595, var(--accent));
-  box-shadow: 0 4px 10px rgba(214, 51, 108, 0.3);
+  background: var(--accent);
+  box-shadow: var(--shadow);
 }
 
 .upload-text {
@@ -142,9 +139,9 @@
   margin-top: 4px;
   padding: 10px;
   border-radius: 14px;
-  background: #fbf5f7;
-  border: 1.5px solid #f0e4ea;
-  animation: pop 0.25s ease;
+  background: var(--surface-2);
+  border: 1.5px solid var(--line);
+  animation: pop var(--spring-time) var(--spring);
 }
 
 .own-preview img {
@@ -153,7 +150,7 @@
   height: 90px;
   object-fit: cover;
   border-radius: 10px;
-  box-shadow: 0 0 0 3px white, 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow);
 }
 
 .own-info {

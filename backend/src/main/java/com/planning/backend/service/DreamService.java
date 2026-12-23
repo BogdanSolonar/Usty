@@ -22,11 +22,14 @@ public class DreamService {
     private final DreamRepository dreams;
     private final CurrentUser currentUser;
     private final ImageStorageService imageStorage;
+    private final ImageSizeService imageSizes;
 
-    public DreamService(DreamRepository dreams, CurrentUser currentUser, ImageStorageService imageStorage) {
+    public DreamService(DreamRepository dreams, CurrentUser currentUser, ImageStorageService imageStorage,
+            ImageSizeService imageSizes) {
         this.dreams = dreams;
         this.currentUser = currentUser;
         this.imageStorage = imageStorage;
+        this.imageSizes = imageSizes;
     }
 
     // authorId = null -> усі мрії пари
@@ -36,7 +39,7 @@ public class DreamService {
         List<Dream> found = authorId == null
                 ? dreams.findByCouple_IdOrderByAchievedAscCreatedAtDesc(coupleId)
                 : dreams.findByCouple_IdAndCreatedBy_IdOrderByAchievedAscCreatedAtDesc(coupleId, authorId);
-        return found.stream().map(DreamResponse::from).toList();
+        return found.stream().map(this::toResponse).toList();
     }
 
     @Transactional
@@ -46,7 +49,7 @@ public class DreamService {
         dream.setCreatedBy(me);
         dream.setCouple(me.getCouple());
         copyFields(request, dream);
-        return DreamResponse.from(dreams.save(dream));
+        return toResponse(dreams.save(dream));
     }
 
     @Transactional
@@ -57,7 +60,7 @@ public class DreamService {
         if (oldImage != null && !oldImage.equals(dream.getImageUrl())) {
             imageStorage.deleteIfLocal(oldImage);
         }
-        return DreamResponse.from(dream);
+        return toResponse(dream);
     }
 
     @Transactional
@@ -71,7 +74,7 @@ public class DreamService {
     public DreamResponse setAchieved(Long id, boolean achieved) {
         Dream dream = findOr404(id);
         dream.setAchieved(achieved);
-        return DreamResponse.from(dream);
+        return toResponse(dream);
     }
 
     private Dream findOr404(Long id) {
@@ -85,6 +88,10 @@ public class DreamService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the author can change this dream");
         }
         return dream;
+    }
+
+    private DreamResponse toResponse(Dream dream) {
+        return DreamResponse.from(dream, imageSizes.sizeOf(dream.getImageUrl()));
     }
 
     private static void copyFields(EntryRequest request, Dream dream) {

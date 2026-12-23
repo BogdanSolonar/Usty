@@ -1,6 +1,6 @@
 <app-modal size="narrow" (closed)="closed.emit()">
   <div class="modal-body">
-    <h2 class="form-heading">✨ Реалізувати</h2>
+    <h2 class="form-heading">Реалізувати</h2>
     <p class="muted subtitle">«{{ date().title }}» — оберіть день</p>
 
     <app-calendar [(value)]="day" [min]="today" />
@@ -13,9 +13,30 @@
       }
     </p>
 
+    <!-- Таємне побачення: увесь рядок — перемикач -->
+    <label class="secret" [class.on]="secret()">
+      <input type="checkbox" class="secret-input" [checked]="secret()" (change)="secret.set($any($event.target).checked)" />
+      <span class="secret-mark" aria-hidden="true">?</span>
+      <span class="secret-text">
+        <strong>Таємне побачення</strong>
+        <small>Партнер побачить лише дату й підказку — що саме, дізнається на місці</small>
+      </span>
+      <span class="switch" aria-hidden="true"></span>
+    </label>
+
     <label class="field">
-      <span>Примітка <small class="muted">(необов'язково)</small></span>
-      <textarea name="note" [(ngModel)]="note" rows="3" maxlength="2000" placeholder="Що взяти, о котрій зустрічаємось…"></textarea>
+      @if (secret()) {
+        <span>Підказка для партнера <small class="muted">(необов'язково)</small></span>
+      } @else {
+        <span>Примітка <small class="muted">(необов'язково)</small></span>
+      }
+      <textarea
+        name="note"
+        [(ngModel)]="note"
+        rows="3"
+        maxlength="2000"
+        [placeholder]="secret() ? 'Як одягнутись, що взяти, о котрій бути готовими…' : 'Що взяти, о котрій зустрічаємось…'"
+      ></textarea>
     </label>
 
     @if (error()) {
@@ -23,9 +44,9 @@
     }
 
     <div class="actions">
-      <span class="hint muted">📨 Прийде сповіщення в Telegram</span>
+      <span class="hint muted">{{ secret() ? 'У Telegram прийде сповіщення без назви' : 'Прийде сповіщення в Telegram' }}</span>
       <button type="button" class="btn btn-primary" [disabled]="!day() || saving()" (click)="confirm()">
-        {{ saving() ? 'Планую…' : 'Запланувати' }}
+        {{ saving() ? 'Планую…' : secret() ? 'Запланувати таємно' : 'Запланувати' }}
       </button>
     </div>
   </div>

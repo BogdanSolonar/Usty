@@ -1,0 +1,93 @@
+/* Рядок списку — для запланованих побачень, історії й інших переліків.
+   Компактний горизонтальний рядок: маленька заокруглена мініатюра, назва
+   і ОДИН рядок метаданих; праворуч — необов'язкова аватарка.
+
+   Розмітка:
+     ul.rows > li > button.row
+       .row-thumb      — <img> або .row-thumb.placeholder з емодзі
+       .row-body       — .row-title + .row-meta
+       app-user-avatar — необов'язково, праворуч */
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px;
+  border: none;
+  border-radius: 12px;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    transform var(--spring-time) var(--spring);
+}
+
+.row:hover {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.row:active {
+  transform: scale(0.99);
+}
+
+.row-thumb {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px rgba(70, 40, 28, 0.08);
+}
+
+.row-thumb.placeholder {
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+}
+
+.row-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.row-title,
+.row-meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.row-title {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.row-meta {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* акцентна мітка в метаданих (напр. дата плану) */
+.row-meta .accent {
+  color: var(--accent-dark);
+  font-weight: 600;
+}

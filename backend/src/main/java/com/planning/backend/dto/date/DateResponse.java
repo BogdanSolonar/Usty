@@ -4,15 +4,21 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
+import com.planning.backend.dto.ImageSize;
 import com.planning.backend.dto.user.UserResponse;
 import com.planning.backend.entity.DateStatus;
 
-// Побачення у відповідях API разом з авторами та фото
+// Побачення у відповідях API разом з авторами та фото.
+//   secret — заплановане як таємне.
+//   hidden — чуже таємне побачення, як його бачить партнер: назва "Таємне побачення", без фото й опису,
+//            createdAt = null, а id від'ємний, щоб не збігався з ідеєю і її не можна було вгадати.
+//            Саму ідею партнер тим часом бачить у списку як звичайну ідею.
 public record DateResponse(
         Long id,
         String title,
         String description,
         String coverImageUrl,
+        ImageSize coverSize, // null — розміри невідомі
         DateStatus status,
         Instant createdAt,
         UserResponse createdBy,
@@ -20,5 +26,7 @@ public record DateResponse(
         String plannedNote,
         UserResponse initiatedBy,
         LocalDate completedAt,
-        List<DatePhotoResponse> photos) {
+        List<DatePhotoResponse> photos,
+        boolean secret,
+        boolean hidden) {
 }

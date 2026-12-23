@@ -1,17 +1,67 @@
 /* Глобальні стилі: лише те, що спільне для всього додатку.
-   Стилі окремих екранів і компонентів лежать поруч із ними (*.css у features/ і shared/). */
+   Стилі окремих екранів і компонентів лежать поруч із ними (*.css у features/ і shared/).
 
-/* ============ Кольори й базові налаштування ============ */
+   Дизайн-система Usty:
+   - полотно — спокійний атмосферний градієнт: рум'яно-персиковий угорі ліворуч
+     переходить у теплу слонову кістку й пісок; низький контраст, ледь помітне зерно;
+   - три ролі компонентів, кожна зі своїм виглядом:
+       медіа-плитка  — фото на всю площу, затемнення знизу, назва поверх фото (shared/styles/media-tile.css);
+       поверхня      — картки статистики, календаря, підсумків, форм: тонка чітка межа + м'яка тінь (--card-border, --shadow);
+       рядок списку  — компактний рядок із маленькою мініатюрою й одним рядком метаданих (shared/styles/list-row.css);
+   - один шрифт (Geist) для всього: заголовки, плитки, керування, дати й числа;
+   - малиновий акцент — лише головна дія, активний/вибраний стан і легкі тоновані стани (--accent-tint);
+   - без "скла", неонових рамок, декоративних плям та емодзі в елементах керування;
+   - рух — пружина з мінімальним перельотом (--spring). */
+@import '@fontsource-variable/geist';
+
+/* ============ Токени ============ */
 :root {
-  --accent: #d6336c;
-  --accent-dark: #b02457;
-  --text: #2b2230;
-  --muted: #8a7f8e;
-  --bg: #fbf7f5;
-  --card: #ffffff;
-  --radius: 18px;
-  --shadow: 0 10px 30px rgba(43, 34, 48, 0.12);
-  --title-font: Georgia, 'Times New Roman', serif;
+  /* полотно й поверхні */
+  --bg: #f4ebe4;              /* середній тон полотна (для суцільних заливок, напр. липкої шапки) */
+  --surface: #ffffff;         /* картки, вікна */
+  --surface-2: #fbf7f4;       /* тепла поверхня: вкладені блоки, підсумки */
+  --line: #e4d8cf;            /* тонка тепла межа */
+  --line-strong: #d3c3b7;
+  --hairline: rgba(28, 25, 23, 0.09); /* розділювач шапки на полотні */
+  --card-border: 1px solid rgba(110, 70, 50, 0.12); /* чітка, але тиха межа поверхонь */
+
+  /* атмосферне полотно: рум’янець → персик → слонова кістка → пісок; спокійне, низькоконтрастне.
+     Тим самим фоном (з background-attachment: fixed) залита й липка шапка — тож шва між ними немає */
+  --canvas:
+    radial-gradient(90vmax 70vmax at 0% 0%, rgba(236, 150, 150, 0.26), transparent 60%),
+    radial-gradient(70vmax 60vmax at 100% 8%, rgba(245, 190, 155, 0.2), transparent 62%),
+    radial-gradient(80vmax 70vmax at 85% 100%, rgba(225, 200, 170, 0.32), transparent 65%),
+    linear-gradient(170deg, #f7e9e6 0%, #f6eee8 45%, #f3ebe1 100%);
+
+  /* текст ("чорнило") */
+  --text: #1c1917;
+  --muted: #74675f;
+  --faint: #a3968d;
+
+  /* єдиний акцент — малиновий */
+  --accent: #e11d62;
+  --accent-dark: #be1350;
+  --accent-tint: rgba(225, 29, 98, 0.1);   /* тонований стан: вибране, підсвітка */
+  --accent-ring: rgba(225, 29, 98, 0.32);  /* межа активного / вибраного */
+  --accent-soft: var(--accent-tint);
+
+  /* службові (лише текст / тонкі позначки) */
+  --danger: #b91c1c;
+  --ok: #15803d;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  /* м'яке підняття — у парі з --card-border */
+  --shadow: 0 1px 2px rgba(70, 40, 28, 0.06), 0 6px 18px rgba(70, 40, 28, 0.08);
+  --shadow-lg: 0 2px 6px rgba(70, 40, 28, 0.08), 0 24px 56px rgba(70, 40, 28, 0.18);
+
+  --font: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --title-font: var(--font);
+
+  /* пружина (ζ = 0.8, переліт ~1.5%) — замкнена форма, розкладена в linear() */
+  --spring: linear(0, 0.047, 0.156, 0.293, 0.434, 0.565, 0.679, 0.774, 0.848, 0.905, 0.947, 0.975, 0.994,
+      1.006, 1.012, 1.015, 1.015, 1.014, 1.012, 1.01, 1.008, 1.006, 1.004, 1.003, 1);
+  --spring-time: 0.5s;
 }
 
 * {
@@ -20,15 +70,39 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  background: var(--bg);
+  min-height: 100vh;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
   color: var(--text);
+  background: var(--canvas);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* плівкове зерно: 2.5%, не перехоплює кліки */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 h1,
-h2 {
+h2,
+h3 {
   font-family: var(--title-font);
-  font-weight: 600;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+/* числа в таблицях, лічильниках, датах — рівної ширини */
+.num {
+  font-variant-numeric: tabular-nums;
 }
 
 a {
@@ -41,80 +115,94 @@ a {
 }
 
 .error {
-  color: #c62828;
+  color: var(--danger);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* ============ Кнопки ============ */
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 11px 20px;
-  border: none;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid transparent;
   border-radius: 999px;
   font: inherit;
-  font-weight: 600;
+  font-weight: 560;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+  transition:
+    transform var(--spring-time) var(--spring),
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
-.btn:hover:not(:disabled) {
-  transform: translateY(-1px);
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
 }
 
+/* головна дія — єдине місце, де акцент заливкою */
 .btn-primary {
   background: var(--accent);
   color: white;
-  box-shadow: 0 6px 18px rgba(214, 51, 108, 0.35);
 }
 
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-dark);
 }
 
-.btn-ghost {
-  background: #f3edf0;
+/* другорядна дія — світла напівпрозора заливка, чітка тонка межа й ледь помітне підняття
+   (.btn-glass — стара назва, лишається для сумісності шаблонів) */
+.btn-ghost,
+.btn-glass {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(110, 70, 50, 0.16);
   color: var(--text);
+  box-shadow: 0 1px 2px rgba(70, 40, 28, 0.06);
 }
 
-.btn-danger {
-  background: #c62828;
-  color: white;
+.btn-ghost:hover:not(:disabled),
+.btn-glass:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: rgba(110, 70, 50, 0.28);
 }
 
-/* зелена: "Реалізовано", "Подаровано", "Здійснилась" */
+/* "Реалізовано", "Подаровано", "Здійснилась" — тверде чорнило замість другого кольору */
 .btn-success {
-  background: #16a34a;
+  background: var(--text);
   color: white;
-  box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
 }
 
 .btn-success:hover:not(:disabled) {
-  background: #15803d;
+  background: #3a3532;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
 }
 
 .btn-sm {
-  padding: 7px 14px;
+  min-height: 34px;
+  padding: 0 13px;
   font-size: 14px;
 }
 
 .danger-text {
-  color: #c62828;
-}
-
-/* напівпрозора кнопка поверх фото */
-.btn-glass {
-  background: rgba(255, 255, 255, 0.2);
-  color: white;
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: var(--danger);
 }
 
 /* ============ Вміст модальних вікон і поля форм ============ */
@@ -124,8 +212,8 @@ a {
 
 .modal-body h2 {
   margin: 0 0 6px;
-  font-size: 28px;
-  padding-right: 30px;
+  font-size: 24px;
+  padding-right: 36px;
 }
 
 .modal-body h2.form-heading {
@@ -147,25 +235,34 @@ a {
 }
 
 .field > span {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--muted);
 }
 
 .field input,
 .field textarea {
   width: 100%;
-  padding: 12px 14px;
-  border: 1.5px solid #e3d9de;
-  border-radius: 12px;
+  padding: 11px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
   font: inherit;
-  background: #fff;
-  transition: border-color 0.15s;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: inset 0 1px 2px rgba(70, 40, 28, 0.04);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.field input:hover,
+.field textarea:hover {
+  border-color: #bba99b;
 }
 
 .field input:focus,
 .field textarea:focus {
   outline: none;
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-tint);
 }
 
 .field textarea {
@@ -181,12 +278,12 @@ a {
 /* ============ Плавний перехід між сторінками ============ */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.35s;
+  animation-duration: 0.3s;
 }
 
 ::view-transition-group(*) {
-  animation-duration: 0.45s;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-duration: var(--spring-time);
+  animation-timing-function: var(--spring);
 }
 
 @media (prefers-reduced-motion: reduce) {

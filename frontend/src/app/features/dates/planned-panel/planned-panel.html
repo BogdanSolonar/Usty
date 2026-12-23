@@ -1,32 +1,40 @@
 <app-calendar [readonly]="true" [marks]="marks()" />
 
 <section class="planned">
-  <h2 class="section-title">📅 Заплановані <span class="count">{{ dates().length }}</span></h2>
+  <h2 class="section-title">Заплановані <span class="count num">{{ dates().length }}</span></h2>
 
   @if (dates().length) {
-    <ul>
+    <ul class="rows">
       @for (d of dates(); track d.id) {
         <li>
-          <button type="button" class="item" (click)="open.emit(d)">
-            <span class="day">
-              <strong>{{ d.plannedDate | date: 'd' }}</strong>
-              <small>{{ d.plannedDate | date: 'MMM' }}</small>
-            </span>
-            <span class="info">
-              <span class="title">{{ d.title }}</span>
-              <span class="when">{{ d.plannedDate | date: 'EEEE' }}</span>
-              @if (d.initiatedBy; as who) {
-                <span class="who">
-                  <app-user-avatar [user]="who" [size]="22" />
-                  {{ who.name }} {{ plannedVerb(who) }}
-                </span>
-              }
+          <button type="button" class="row" (click)="open.emit(d)">
+            @if (d.hidden) {
+              <!-- чуже таємне побачення: замість фото — знак питання -->
+              <span class="row-thumb mystery" aria-hidden="true">?</span>
+            } @else if (cover(d); as url) {
+              <img class="row-thumb" [src]="url" alt="" loading="lazy" (error)="$any($event.target).style.visibility = 'hidden'" />
+            } @else {
+              <span class="row-thumb placeholder" aria-hidden="true">🌹</span>
+            }
+            <span class="row-body">
+              <span class="row-title">
+                {{ d.title }}
+                @if (d.secret && !d.hidden) {
+                  <span class="secret-tag">таємне</span>
+                }
+              </span>
+              <span class="row-meta">
+                <span class="accent">{{ d.plannedDate | date: 'EEE, d MMM' }}</span>
+                @if (d.initiatedBy; as who) {
+                  · {{ who.name }} {{ plannedVerb(who) }}
+                }
+              </span>
             </span>
           </button>
         </li>
       }
     </ul>
   } @else {
-    <p class="hint">Наведіть на ідею й натисніть «✨ Реалізувати» — вона з'явиться тут.</p>
+    <p class="hint">Наведіть на ідею й натисніть «Реалізувати» — вона з'явиться тут.</p>
   }
 </section>

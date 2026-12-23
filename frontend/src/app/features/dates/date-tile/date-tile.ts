@@ -1,27 +1,42 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { DateIdea } from '../../../core/models/date.model';
+import { DateIdea, dateCover } from '../../../core/models/date.model';
 import { UserAvatar } from '../../../shared/user-avatar/user-avatar';
 
-// Картка побачення в стилі "полароїд":
-//   - у правому верхньому куті — аватарка автора ідеї (без фото — літера: М рожева / Б синя)
-//   - заплановане — стрічка з датою
+// Медіа-плитка побачення (фото на всю площу, назва поверх фото):
+//   - у правому верхньому куті — аватарка автора ідеї (без фото — літера)
+//   - заплановане — значок з датою (лівий верхній кут)
 //   - при наведенні з'являється кнопка "Реалізувати" (на телефоні видно завжди)
-//   - у реалізованого (Історія) — дата і кількість фото
+//   - у реалізованого — дата і кількість фото під назвою
+//   - фото не завантажилось — спокійна заглушка і "Спробувати ще"
 @Component({
   selector: 'app-date-tile',
   imports: [DatePipe, UserAvatar],
   templateUrl: './date-tile.html',
-  styleUrl: './date-tile.css',
-  host: { '[style.--i]': 'index()' },
+  styleUrls: ['../../../shared/styles/media-tile.css', './date-tile.css'],
 })
 export class DateTile {
   date = input.required<DateIdea>();
-  index = input(0);
 
   open = output<void>();
   realize = output<void>();
 
-  // Обкладинка; у реалізованого без обкладинки — перше фото з побачення
-  cover = computed(() => this.date().coverImageUrl ?? this.date().photos[0]?.photoUrl ?? null);
+  cover = computed(() => dateCover(this.date()));
+
+  // скидаються, щойно фото плитки змінилось
+  broken = linkedSignal(() => (this.cover(), false));
+  loaded = linkedSignal(() => (this.cover(), false));
+  private attempt = linkedSignal(() => (this.cover(), 0));
+
+  // повтор — з новим параметром, щоб браузер не взяв помилку з кешу
+  src = computed(() => {
+    const url = this.cover() ?? '';
+    const n = this.attempt();
+    return n ? `${url}${url.includes('?') ? '&' : '?'}retry=${n}` : url;
+  });
+
+  retry() {
+    this.attempt.update((n) => n + 1);
+    this.broken.set(false);
+  }
 }

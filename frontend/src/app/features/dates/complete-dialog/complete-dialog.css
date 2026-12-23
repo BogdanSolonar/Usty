@@ -29,7 +29,7 @@ h3 small {
   border-radius: 50%;
   color: white;
   font-size: 13px;
-  background: #2f9e57;
+  background: var(--ok);
 }
 
 .chosen {

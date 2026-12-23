@@ -1,0 +1,260 @@
+/* Медіа-плитка — спільна основа для плиток побачень, бажань і мрій.
+   Фото на всю площу плитки, знизу — затемнення, назва поверх фото.
+   Ніякої білої смуги-підпису під фото: плитка — це саме фото.
+
+   Розмітка:
+     .media                  — корінь (кнопка / article), position: relative
+       .media-img            — <img>, або .media-placeholder (емодзі на теплому темному тлі)
+       .media-caption        — низ плитки: .media-title + необов'язковий .media-meta
+     .media-corner           — правий верхній кут (аватарка автора)
+     .media-badge            — лівий верхній кут ("Подаровано", дата плану…)
+     .media-action           — швидка дія, з'являється при наведенні ("Реалізувати", "Подаровано")
+     .media-fallback / .media-retry — фото не завантажилось: спокійна заглушка і "Спробувати ще"
+
+   Пропорцію рамки й точку фокусу задає мозаїка (shared/masonry) через --tile-aspect і --tile-focus;
+   поза мозаїкою плитка — 4:5. */
+
+/* поява "на ходу": плитка м'яко виринає (затримку каскаду задає мозаїка через --tile-delay) */
+:host {
+  animation: tile-in 0.6s var(--spring) both;
+  animation-delay: var(--tile-delay, 0ms);
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--tile-aspect, 4 / 5);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  overflow: hidden;
+  isolation: isolate;
+  color: white;
+  background: #3a2f2a;
+  /* тонке внутрішнє обрамлення + м'яке підняття: плитка чітко відділена від полотна */
+  box-shadow: 0 0 0 1px rgba(70, 40, 28, 0.1), var(--shadow);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--spring-time) var(--spring),
+    box-shadow 0.25s;
+}
+
+.media:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 1px rgba(70, 40, 28, 0.12), var(--shadow-lg);
+}
+
+.media:active {
+  transform: scale(0.985);
+}
+
+.media:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.media-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--tile-focus, center);
+  /* фото проявляється, щойно завантажиться (до того — теплий темний фон плитки) */
+  opacity: 0;
+  transition:
+    opacity 0.5s ease-out,
+    transform 0.8s var(--spring);
+}
+
+.media-img.is-loaded {
+  opacity: 1;
+}
+
+.media:hover .media-img {
+  transform: scale(1.04);
+}
+
+.media-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 20%;
+  font-size: 44px;
+  background: #4a3c35;
+}
+
+/* затемнення знизу — лише під текстом, щоб назва читалась на будь-якому фото */
+.media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(22, 15, 12, 0.82) 0%,
+    rgba(22, 15, 12, 0.42) 32%,
+    rgba(22, 15, 12, 0) 58%
+  );
+}
+
+.media-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 16px 15px;
+}
+
+.media-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.media-meta {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* значки в кутах — над затемненням */
+.media-corner,
+.media-badge {
+  position: absolute;
+  top: 10px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.media-corner {
+  right: 10px;
+}
+
+.media-badge {
+  left: 10px;
+}
+
+/* виконане (подароване / здійснене / реалізоване): фото у відтінках сірого */
+.media.is-done .media-img,
+.media.is-done .media-placeholder {
+  filter: grayscale(1);
+}
+
+@media (max-width: 600px) {
+  .media-caption {
+    padding: 10px 11px 11px;
+  }
+
+  .media-title {
+    font-size: 15px;
+  }
+
+  .media-corner {
+    top: 8px;
+    right: 8px;
+  }
+
+  .media-badge {
+    top: 8px;
+    left: 8px;
+  }
+}
+
+/* ===== Фото не завантажилось: спокійна заглушка + повтор ===== */
+.media-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 16px 28%;
+  font-size: 13px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--surface-2);
+}
+
+/* на світлій заглушці затемнення не потрібне, назва — темним текстом */
+.media.is-broken {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.media.is-broken::after {
+  display: none;
+}
+
+.media.is-broken .media-meta {
+  color: var(--muted);
+}
+
+.media-retry {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 4;
+  transform: translate(-50%, -50%);
+}
+
+/* ===== Швидка дія: з'являється при наведенні / фокусі ===== */
+.media-action {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  padding-top: 38%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.media-action .btn {
+  pointer-events: auto;
+}
+
+:host(:hover) .media-action,
+:host(:focus-within) .media-action {
+  opacity: 1;
+}
+
+/* сенсорні екрани: наведення немає — дію видно одразу, у лівому верхньому куті */
+@media (hover: none) {
+  .media-action {
+    justify-content: flex-start;
+    padding: 8px;
+    opacity: 1;
+  }
+
+  .media-action .btn {
+    min-height: 30px;
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+}

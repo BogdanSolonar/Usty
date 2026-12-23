@@ -8,7 +8,7 @@
 
 .side {
   position: sticky;
-  top: 20px;
+  top: 92px; /* під липкою шапкою */
 }
 
 /* вужчі екрани: права колонка переходить нагору, календар і список — поруч */
@@ -44,12 +44,12 @@
   padding: 14px 22px;
   border-radius: 999px;
   color: white;
-  font-weight: 600;
+  font-weight: 560;
   text-align: center;
-  background: #2b2230;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  background: var(--text);
+  box-shadow: var(--shadow-lg);
   transform: translateX(-50%);
-  animation: toast-in 0.3s ease;
+  animation: toast-in var(--spring-time) var(--spring);
   /* лише повідомлення: кліки проходять крізь нього до кнопок під ним (напр. у відкритому вікні) */
   pointer-events: none;
 }
@@ -61,13 +61,3 @@
   }
 }
 
-/* поруч із правою колонкою плитки трохи вужчі за історію, щоб влазило 3 в ряд */
-.ideas .cards {
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-}
-
-@media (max-width: 600px) {
-  .ideas .cards {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  }
-}

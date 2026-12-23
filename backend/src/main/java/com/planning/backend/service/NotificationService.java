@@ -26,7 +26,8 @@ public class NotificationService {
             DateTimeFormatter.ofPattern("d MMMM yyyy (EEEE)", Locale.forLanguageTag("uk"));
 
     // Усе, що потрібно для тексту повідомлення (без сутностей JPA — їх не можна читати в іншому потоці)
-    public record PlannedDate(String title, LocalDate date, String note, String initiator) {
+    // secret = true — таємне побачення: у повідомленні немає назви, а примітка стає підказкою
+    public record PlannedDate(String title, LocalDate date, String note, String initiator, boolean secret) {
     }
 
     private final TelegramClient telegram;
@@ -66,6 +67,13 @@ public class NotificationService {
 
     static String messageText(PlannedDate planned) {
         String note = planned.note() == null || planned.note().isBlank() ? "—" : planned.note();
+        if (planned.secret()) {
+            return "🤫 Заплановано таємне побачення!\n\n"
+                    + "💫 Що саме — сюрприз, дізнаєтесь на місці\n"
+                    + "📅 Дата: " + DATE_FORMAT.format(planned.date()) + "\n"
+                    + "💭 Підказка: " + note + "\n"
+                    + "🙋 Ініціатор: " + planned.initiator();
+        }
         return "❤ Заплановано побачення!\n\n"
                 + "💫 Побачення: " + planned.title() + "\n"
                 + "📅 Дата: " + DATE_FORMAT.format(planned.date()) + "\n"

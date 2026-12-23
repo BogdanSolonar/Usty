@@ -22,17 +22,20 @@ public class WishlistService {
     private final WishlistItemRepository items;
     private final CurrentUser currentUser;
     private final ImageStorageService imageStorage;
+    private final ImageSizeService imageSizes;
 
-    public WishlistService(WishlistItemRepository items, CurrentUser currentUser, ImageStorageService imageStorage) {
+    public WishlistService(WishlistItemRepository items, CurrentUser currentUser, ImageStorageService imageStorage,
+            ImageSizeService imageSizes) {
         this.items = items;
         this.currentUser = currentUser;
         this.imageStorage = imageStorage;
+        this.imageSizes = imageSizes;
     }
 
     @Transactional(readOnly = true)
     public List<WishlistItemResponse> byOwner(Long ownerId) {
         return items.findByCouple_IdAndOwner_IdOrderByFulfilledAscCreatedAtDesc(currentUser.coupleId(), ownerId).stream()
-                .map(WishlistItemResponse::from)
+                .map(this::toResponse)
                 .toList();
     }
 
@@ -44,7 +47,7 @@ public class WishlistService {
         item.setOwner(me);
         item.setCouple(me.getCouple());
         copyFields(request, item);
-        return WishlistItemResponse.from(items.save(item));
+        return toResponse(items.save(item));
     }
 
     @Transactional
@@ -55,7 +58,7 @@ public class WishlistService {
         if (oldImage != null && !oldImage.equals(item.getImageUrl())) {
             imageStorage.deleteIfLocal(oldImage);
         }
-        return WishlistItemResponse.from(item);
+        return toResponse(item);
     }
 
     @Transactional
@@ -69,7 +72,7 @@ public class WishlistService {
     public WishlistItemResponse setFulfilled(Long id, boolean fulfilled) {
         WishlistItem item = findOr404(id);
         item.setFulfilled(fulfilled);
-        return WishlistItemResponse.from(item);
+        return toResponse(item);
     }
 
     private WishlistItem findOr404(Long id) {
@@ -83,6 +86,10 @@ public class WishlistService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This is not your wish");
         }
         return item;
+    }
+
+    private WishlistItemResponse toResponse(WishlistItem item) {
+        return WishlistItemResponse.from(item, imageSizes.sizeOf(item.getImageUrl()));
     }
 
     private static void copyFields(EntryRequest request, WishlistItem item) {

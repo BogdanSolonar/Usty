@@ -1,15 +1,18 @@
-<!-- view-transition-name: браузер "перетягує" панель з головної саме в цю шапку -->
-<header class="hero" [style.view-transition-name]="morph() ? 'hero-' + category().slug : null">
-  <!-- фото окремим шаром: його можна розмити, не розмиваючи текст і кнопки -->
-  <div
-    class="hero-bg"
-    aria-hidden="true"
-    [style.background-image]="'url(' + category().image + ')'"
-    [style.background-position]="category().focus"
-  ></div>
-
-  <a class="btn btn-glass hero-back" [routerLink]="backLink()">← {{ backLabel() }}</a>
-  <h1 class="hero-title">{{ title() ?? category().title }}</h1>
+<header class="hero">
+  <a class="btn btn-ghost hero-back" [routerLink]="backLink()" [attr.aria-label]="'Назад: ' + backLabel()">
+    <span aria-hidden="true">←</span><span class="back-label">{{ backLabel() }}</span>
+  </a>
+  <div class="hero-title">
+    <!-- мініатюра розділу; view-transition-name: сюди "перетікає" фото з головної -->
+    <span
+      class="hero-thumb"
+      aria-hidden="true"
+      [style.background-image]="'url(' + category().image + ')'"
+      [style.background-position]="category().focus"
+      [style.view-transition-name]="morph() ? 'hero-' + category().slug : null"
+    ></span>
+    <h1>{{ title() ?? category().title }}</h1>
+  </div>
   <div class="hero-actions">
     <ng-content />
   </div>

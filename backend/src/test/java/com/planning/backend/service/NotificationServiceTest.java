@@ -13,7 +13,7 @@ class NotificationServiceTest {
     @Test
     void messageContainsTitleDateNoteAndInitiator() {
         String text = NotificationService.messageText(
-                new PlannedDate("Пікнік у парку", LocalDate.of(2026, 12, 5), "Взяти плед", "Марічка"));
+                new PlannedDate("Пікнік у парку", LocalDate.of(2026, 12, 5), "Взяти плед", "Марічка", false));
 
         assertThat(text)
                 .contains("Пікнік у парку")
@@ -24,7 +24,21 @@ class NotificationServiceTest {
 
     @Test
     void emptyNoteIsShownAsDash() {
-        String text = NotificationService.messageText(new PlannedDate("Кіно", LocalDate.of(2026, 12, 5), null, "Бодя"));
+        String text = NotificationService.messageText(
+                new PlannedDate("Кіно", LocalDate.of(2026, 12, 5), null, "Бодя", false));
         assertThat(text).contains("Примітка: —");
+    }
+
+    @Test
+    void secretDateMessageHidesTitle() {
+        String text = NotificationService.messageText(
+                new PlannedDate("Вечеря на даху", LocalDate.of(2026, 12, 5), "Одягнись тепло", "Бодя", true));
+
+        assertThat(text)
+                .doesNotContain("Вечеря на даху")
+                .contains("таємне побачення")
+                .contains("5 грудня 2026")
+                .contains("Підказка: Одягнись тепло")
+                .contains("Бодя");
     }
 }

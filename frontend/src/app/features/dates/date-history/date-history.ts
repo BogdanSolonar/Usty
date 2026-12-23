@@ -1,25 +1,27 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { category } from '../../../core/models/category.model';
-import { DateIdea } from '../../../core/models/date.model';
+import { DateIdea, dateCover } from '../../../core/models/date.model';
 import { EntryRequest } from '../../../core/models/entry.model';
 import { DateService } from '../../../core/services/date.service';
 import { EntryForm } from '../../../shared/entry-form/entry-form';
 import { PageHero } from '../../../shared/page-hero/page-hero';
 import { DateDetails } from '../date-details/date-details';
-import { DateTile } from '../date-tile/date-tile';
+import { UserAvatar } from '../../../shared/user-avatar/user-avatar';
 
-// "Історія": реалізовані побачення з датою і фото.
+// "Історія": реалізовані побачення рядками списку (мініатюра, назва, дата · кількість фото).
 // Клік — перегляд усіх фото і дозавантаження нових.
 @Component({
   selector: 'app-date-history',
-  imports: [PageHero, DateTile, DateDetails, EntryForm],
+  imports: [PageHero, DateDetails, EntryForm, UserAvatar, DatePipe],
   templateUrl: './date-history.html',
-  styleUrl: '../dates-shared.css',
+  styleUrls: ['../../../shared/styles/list-row.css', '../dates-shared.css'],
 })
 export class DateHistory implements OnInit {
   private dateService = inject(DateService);
 
   readonly info = category('dates');
+  readonly cover = dateCover;
 
   dates = signal<DateIdea[]>([]);
   loaded = signal(false);

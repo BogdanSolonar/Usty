@@ -1,25 +1,27 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { category } from '../../../core/models/category.model';
-import { DateIdea } from '../../../core/models/date.model';
+import { DateIdea, dateCover, dateCoverSize } from '../../../core/models/date.model';
 import { EntryRequest } from '../../../core/models/entry.model';
 import { DateService } from '../../../core/services/date.service';
 import { EntryForm } from '../../../shared/entry-form/entry-form';
+import { Masonry, MasonryTile } from '../../../shared/masonry/masonry';
 import { PageHero } from '../../../shared/page-hero/page-hero';
 import { DateDetails } from '../date-details/date-details';
 import { DateTile } from '../date-tile/date-tile';
 import { PlanDialog } from '../plan-dialog/plan-dialog';
 import { PlannedPanel } from '../planned-panel/planned-panel';
+import { SecretDetails } from '../secret-details/secret-details';
 import { StatsDialog } from '../stats-dialog/stats-dialog';
 
-type ModalKind = 'none' | 'details' | 'form' | 'plan' | 'stats';
+type ModalKind = 'none' | 'details' | 'secret' | 'form' | 'plan' | 'stats';
 
 // Сторінка "Побачення": ліворуч ідеї плитками, праворуч календарик і заплановані;
 // кнопки "Історія", "Статистика", "Створити".
 // Тримає список і вирішує, яке модальне вікно зараз відкрите.
 @Component({
   selector: 'app-dates-page',
-  imports: [RouterLink, PageHero, DateTile, DateDetails, EntryForm, PlanDialog, PlannedPanel, StatsDialog],
+  imports: [RouterLink, PageHero, Masonry, MasonryTile, DateTile, DateDetails, EntryForm, PlanDialog, PlannedPanel, SecretDetails, StatsDialog],
   templateUrl: './dates-page.html',
   styleUrls: ['../dates-shared.css', './dates-page.css'],
 })
@@ -27,6 +29,8 @@ export class DatesPage implements OnInit {
   private dateService = inject(DateService);
 
   readonly info = category('dates');
+  readonly cover = dateCover;
+  readonly coverSize = dateCoverSize;
 
   dates = signal<DateIdea[]>([]);
   loaded = signal(false);
@@ -93,7 +97,11 @@ export class DatesPage implements OnInit {
   onPlanned(date: DateIdea) {
     this.replace(date);
     this.open(this.fromDetails() ? 'details' : 'none', date);
-    this.showToast(`📨 Заплановано! Сповіщення відправлено в Telegram`);
+    this.showToast(
+      date.secret
+        ? 'Таємне побачення заплановано! Партнер побачить лише дату й підказку'
+        : '📨 Заплановано! Сповіщення відправлено в Telegram',
+    );
   }
 
   onChanged(date: DateIdea) {

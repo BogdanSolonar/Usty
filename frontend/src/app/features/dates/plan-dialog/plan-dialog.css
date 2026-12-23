@@ -17,3 +17,119 @@
   flex: 1;
   font-size: 13px;
 }
+
+/* Перемикач "Таємне побачення": увесь рядок клікабельний, справа — iOS-подібний світч */
+.secret {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: var(--card-border);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+
+.secret:hover {
+  border-color: var(--line-strong);
+}
+
+.secret.on {
+  border-color: var(--accent-ring);
+  background: var(--accent-tint);
+}
+
+.secret:has(.secret-input:focus-visible) {
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* сам чекбокс прихований, але лишається фокусованим і доступним для зчитувачів */
+.secret-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.secret-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  background: #3a2f2a;
+  transition:
+    background-color 0.25s,
+    transform var(--spring-time) var(--spring);
+}
+
+.secret.on .secret-mark {
+  background: var(--accent);
+  transform: rotate(-8deg) scale(1.05);
+}
+
+.secret-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.secret-text strong {
+  font-size: 15px;
+}
+
+.secret-text small {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  border-radius: 99px;
+  background: var(--line-strong);
+  transition: background-color 0.2s;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform var(--spring-time) var(--spring);
+}
+
+.secret.on .switch {
+  background: var(--accent);
+}
+
+.secret.on .switch::after {
+  transform: translateX(18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .secret-mark,
+  .switch::after {
+    transition: none;
+  }
+}

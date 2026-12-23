@@ -1,9 +1,6 @@
 .admin-bg {
   min-height: calc(100vh - 200px);
-  background:
-    radial-gradient(circle at 10% 10%, rgba(255, 190, 210, 0.5), transparent 35%),
-    radial-gradient(circle at 90% 20%, rgba(200, 190, 255, 0.4), transparent 35%),
-    linear-gradient(180deg, #fff6f8 0%, #f6f0fb 100%);
+  background: var(--bg);
 }
 
 .page {
@@ -20,21 +17,23 @@
   margin: 0 0 16px;
   font-family: var(--title-font);
   font-size: 22px;
-  color: #5c2d3c;
+  color: var(--text);
 }
 
 .section-title .count {
-  padding: 2px 10px;
+  min-width: 24px;
+  padding: 1px 8px;
+  border: 1px solid var(--line);
   border-radius: 99px;
-  font-family: system-ui, sans-serif;
   font-size: 13px;
-  color: white;
-  background: var(--accent);
+  font-weight: 560;
+  text-align: center;
+  color: var(--muted);
+  background: var(--surface);
 }
 
 .section-title small {
-  font-family: system-ui, sans-serif;
-  font-size: 14px;
+    font-size: 14px;
   font-weight: 400;
 }
 

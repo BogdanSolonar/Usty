@@ -24,16 +24,16 @@
       @if (c.deletable) {
         <button class="btn btn-ghost btn-sm danger-text" type="button" (click)="remove.emit()">Видалити пару</button>
       } @else {
-        <span class="pill admin-pill">👑 Ваша пара</span>
+        <span class="pill admin-pill">Ваша пара</span>
       }
     }
   </header>
 
   <div class="members">
     @for (m of c.members; track m.id) {
-      <section class="member" [style.--member-color]="m.color">
+      <section class="member">
         <div class="member-head">
-          <span class="role">{{ m.role === 'HE' ? '👨 Хлопець' : '👩 Дівчина' }}</span>
+          <span class="role">{{ m.role === 'HE' ? 'Хлопець' : 'Дівчина' }}</span>
           <strong>{{ m.name }}</strong>
           @if (m.nameGenitive !== m.name) {
             <small class="muted">(чий? — {{ m.nameGenitive }})</small>
@@ -42,13 +42,13 @@
 
         <div class="statuses">
           <span class="pill" [class.ok]="m.everLoggedIn">
-            {{ m.everLoggedIn ? '✅ ' + (m.role === 'SHE' ? 'Заходила' : 'Заходив') : '💤 Ще не ' + (m.role === 'SHE' ? 'входила' : 'входив') }}
+            {{ m.everLoggedIn ? (m.role === 'SHE' ? 'Заходила' : 'Заходив') : 'Ще не ' + (m.role === 'SHE' ? 'входила' : 'входив') }}
           </span>
           <span class="pill" [class.ok]="m.telegramLinked">
-            {{ m.telegramLinked ? '✅ Telegram прив’язано' : '⏳ Telegram не прив’язано' }}
+            {{ m.telegramLinked ? 'Telegram прив’язано' : 'Telegram не прив’язано' }}
           </span>
           <span class="pill" [class.ok]="!m.pendingPassword">
-            {{ m.pendingPassword ? '🔑 Пароль ще не отримано' : '✅ Пароль отримано' }}
+            {{ m.pendingPassword ? 'Пароль ще не отримано' : 'Пароль отримано' }}
           </span>
         </div>
 
@@ -72,10 +72,10 @@
           </dd>
         </dl>
         <ul class="counts" aria-label="Створено">
-          <li title="Побачень"><span>🌹</span><strong>{{ m.created.dates }}</strong> побач.</li>
-          <li title="Бажань"><span>🎁</span><strong>{{ m.created.wishes }}</strong> бажань</li>
-          <li title="Мрій"><span>✨</span><strong>{{ m.created.dreams }}</strong> мрій</li>
-          <li title="Фото"><span>📸</span><strong>{{ m.created.photos }}</strong> фото</li>
+          <li title="Побачень"><strong>{{ m.created.dates }}</strong> побач.</li>
+          <li title="Бажань"><strong>{{ m.created.wishes }}</strong> бажань</li>
+          <li title="Мрій"><strong>{{ m.created.dreams }}</strong> мрій</li>
+          <li title="Фото"><strong>{{ m.created.photos }}</strong> фото</li>
         </ul>
 
         @if (m.pendingPassword; as password) {
@@ -107,10 +107,10 @@
 
         <div class="member-actions">
           @if (!m.telegramLinked && !m.inviteLink && c.botConfigured) {
-            <button class="btn btn-ghost btn-sm" type="button" (click)="invite.emit(m)">🔗 Посилання для Telegram</button>
+            <button class="btn btn-ghost btn-sm" type="button" (click)="invite.emit(m)">Посилання для Telegram</button>
           }
           @if (!m.admin) {
-            <button class="btn btn-ghost btn-sm" type="button" (click)="reset.emit(m)">🔄 Новий пароль і посилання</button>
+            <button class="btn btn-ghost btn-sm" type="button" (click)="reset.emit(m)">Новий пароль і посилання</button>
           }
         </div>
       </section>

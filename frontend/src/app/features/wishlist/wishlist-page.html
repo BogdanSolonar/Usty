@@ -2,7 +2,7 @@
   <button class="btn btn-primary" type="button" (click)="openCreate()"><span class="ico" aria-hidden="true">＋</span> Моє бажання</button>
 </app-page-hero>
 
-<main class="collection-bg" style="--tint-1: rgba(255, 205, 150, 0.45)">
+<main class="collection-bg">
   <div class="page">
     <div class="tabs" role="tablist">
       @for (u of users(); track u.id) {
@@ -12,7 +12,7 @@
           role="tab"
           [class.active]="tab() === u.id"
           [attr.aria-selected]="tab() === u.id"
-          [style.--tab-color]="u.color"
+
           (click)="tab.set(u.id)"
         >
           <app-user-avatar [user]="u" [size]="30" />
@@ -21,7 +21,7 @@
       }
     </div>
     @if (!isMine()) {
-      <p class="hint-bar">Тут видно, що хоче {{ tabUser()?.name }} 🎁 Свої бажання додавайте кнопкою «Моє бажання».</p>
+      <p class="hint-bar">Тут видно, що хоче {{ tabUser()?.name }} Свої бажання додавайте кнопкою «Моє бажання».</p>
     }
 
     @if (loadError()) {
@@ -36,18 +36,22 @@
       </div>
     }
 
-    <div class="tiles">
-      @for (item of items(); track item.id; let i = $index) {
+    <div appMasonry="wishlist">
+      @for (item of items(); track item.id) {
         <app-entry-tile
+          [appMasonryTile]="item.imageUrl"
+          [tileSize]="item.imageSize"
           [title]="item.title"
           [imageUrl]="item.imageUrl"
           emoji="🎁"
-          [index]="i"
           [done]="item.fulfilled"
+          [meta]="item.fulfilled ? null : 'додано ' + (item.createdAt | date: 'd MMM')"
+          [action]="item.fulfilled ? null : 'Подаровано'"
           (open)="openDetails(item)"
+          (act)="markFulfilled(item)"
         >
           @if (item.fulfilled) {
-            <span tileBadge class="badge">🎁 Подаровано</span>
+            <span tileBadge class="badge">Подаровано</span>
           }
         </app-entry-tile>
       }
@@ -74,11 +78,11 @@
         Бажання {{ whose(item.owner) }}
       </span>
       @if (item.fulfilled) {
-        <p class="done-line">🎁 Подаровано</p>
+        <p class="done-line">Подаровано</p>
       }
     </div>
     <button detailsActions class="btn" type="button" [class.btn-success]="!item.fulfilled" [class.btn-ghost]="item.fulfilled" (click)="toggleFulfilled(item)">
-      {{ item.fulfilled ? 'Повернути в бажання' : '🎁 Подаровано!' }}
+      {{ item.fulfilled ? 'Повернути в бажання' : 'Подаровано!' }}
     </button>
   </app-entry-details>
 }

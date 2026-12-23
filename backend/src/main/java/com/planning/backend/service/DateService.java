@@ -1,6 +1,7 @@
 package com.planning.backend.service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
@@ -23,36 +24,56 @@ import com.planning.backend.repository.DateRepository;
 import com.planning.backend.security.CurrentUser;
 import com.planning.backend.service.NotificationService.PlannedDate;
 
-// Побачення: ідея -> "Реалізувати" (дата + примітка, сповіщення в Telegram) -> "Реалізовано" (Історія)
+// Побачення: ідея -> "Реалізувати" (дата + примітка, сповіщення в Telegram) -> "Реалізовано" (Історія).
+//
+// Таємне побачення ("Реалізувати" з позначкою "таємне"): той, хто запланував, бачить усе як завжди.
+// Партнер до "Реалізовано" бачить два записи: у запланованих — "Таємне побачення" лише з датою,
+// підказкою та ініціатором, а саму ідею — далі серед ідей, ніби її ніхто не брав, щоб не вгадати.
+// Це забезпечує бекенд: назва, фото й опис таємного побачення партнерові не надсилаються взагалі.
 @Service
 public class DateService {
+
+    static final String SECRET_TITLE = "Таємне побачення";
 
     private final DateRepository dates;
     private final CurrentUser currentUser;
     private final ImageStorageService imageStorage;
     private final DatePhotoService photoService;
     private final NotificationService notifications;
+    private final ImageSizeService imageSizes;
 
     public DateService(DateRepository dates, CurrentUser currentUser, ImageStorageService imageStorage,
-            DatePhotoService photoService, NotificationService notifications) {
+            DatePhotoService photoService, NotificationService notifications, ImageSizeService imageSizes) {
         this.dates = dates;
         this.currentUser = currentUser;
         this.imageStorage = imageStorage;
         this.photoService = photoService;
         this.notifications = notifications;
+        this.imageSizes = imageSizes;
     }
 
     // Активні: спершу заплановані (найближчі першими), потім ідеї (нові першими)
     @Transactional(readOnly = true)
     public List<DateResponse> active() {
-        Comparator<DateIdea> planned = Comparator.comparing(d -> d.getStatus() != DateStatus.PLANNED);
-        Comparator<DateIdea> byPlannedDate = Comparator.comparing(DateIdea::getPlannedDate,
-                Comparator.nullsLast(Comparator.naturalOrder()));
-        return dates.findByCouple_IdAndStatusInOrderByCreatedAtDesc(currentUser.coupleId(),
-                EnumSet.of(DateStatus.IDEA, DateStatus.PLANNED)).stream()
-                .sorted(planned.thenComparing(byPlannedDate)) // сортування стабільне: ідеї лишаються "нові першими"
-                .map(this::toResponse)
+        User me = currentUser.get();
+        List<DateIdea> found = dates.findByCouple_IdAndStatusInOrderByCreatedAtDesc(me.getCoupleId(),
+                EnumSet.of(DateStatus.IDEA, DateStatus.PLANNED));
+
+        List<DateResponse> result = new ArrayList<>();
+        long hiddenId = 0; // від'ємні id для прихованих: -1, -2… за порядком дат, а не ідей
+        List<DateIdea> planned = found.stream()
+                .filter(d -> d.getStatus() == DateStatus.PLANNED)
+                .sorted(Comparator.comparing(DateIdea::getPlannedDate, Comparator.nullsLast(Comparator.naturalOrder())))
                 .toList();
+        for (DateIdea d : planned) {
+            result.add(hiddenFrom(d, me) ? hiddenView(d, --hiddenId) : toResponse(d));
+        }
+        // Ідеї (нові першими); чуже таємне побачення лишається тут на своєму місці як звичайна ідея
+        found.stream()
+                .filter(d -> d.getStatus() == DateStatus.IDEA || hiddenFrom(d, me))
+                .map(d -> view(d, me))
+                .forEach(result::add);
+        return result;
     }
 
     @Transactional(readOnly = true)
@@ -65,7 +86,7 @@ public class DateService {
 
     @Transactional(readOnly = true)
     public DateResponse get(Long id) {
-        return toResponse(findOr404(id));
+        return view(findOr404(id), currentUser.get());
     }
 
     @Transactional
@@ -80,7 +101,7 @@ public class DateService {
 
     @Transactional
     public DateResponse update(Long id, EntryRequest request) {
-        DateIdea date = findOr404(id);
+        DateIdea date = findEditable(id);
         String oldCover = date.getCoverImageUrl();
         copyFields(request, date);
         if (oldCover != null && !oldCover.equals(date.getCoverImageUrl())) {
@@ -92,7 +113,7 @@ public class DateService {
     // Видаляє побачення, його фото з бази (каскадом) і всі файли з диска
     @Transactional
     public void delete(Long id) {
-        DateIdea date = findOr404(id);
+        DateIdea date = findEditable(id);
         List<String> files = date.getPhotos().stream().map(DatePhoto::getPhotoUrl).toList();
         String cover = date.getCoverImageUrl();
         dates.delete(date);
@@ -100,10 +121,11 @@ public class DateService {
         files.forEach(imageStorage::deleteIfLocal);
     }
 
-    // "Реалізувати": обрана дата + примітка, фіксуємо ініціатора і шлемо сповіщення в Telegram
+    // "Реалізувати": обрана дата + примітка, фіксуємо ініціатора і шлемо сповіщення в Telegram.
+    // У таємного побачення сповіщення без назви, а примітка — підказка для партнера.
     @Transactional
     public DateResponse plan(Long id, PlanRequest request) {
-        DateIdea date = findOr404(id);
+        DateIdea date = findEditable(id);
         if (date.getStatus() == DateStatus.COMPLETED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Date is already completed");
         }
@@ -115,9 +137,11 @@ public class DateService {
         date.setPlannedDate(request.plannedDate());
         date.setPlannedNote(blankToNull(request.note()));
         date.setInitiatedBy(me);
+        date.setSecret(request.isSecret());
 
         notifications.datePlanned(
-                new PlannedDate(date.getTitle(), date.getPlannedDate(), date.getPlannedNote(), me.getName()),
+                new PlannedDate(date.getTitle(), date.getPlannedDate(), date.getPlannedNote(), me.getName(),
+                        date.isSecret()),
                 notifications.recipients(me.getCoupleId()));
         return toResponse(date);
     }
@@ -125,7 +149,7 @@ public class DateService {
     // Скасувати план: побачення знову стає просто ідеєю
     @Transactional
     public DateResponse cancelPlan(Long id) {
-        DateIdea date = findOr404(id);
+        DateIdea date = findEditable(id);
         if (date.getStatus() != DateStatus.PLANNED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Date is not planned");
         }
@@ -133,14 +157,15 @@ public class DateService {
         date.setPlannedDate(null);
         date.setPlannedNote(null);
         date.setInitiatedBy(null);
+        date.setSecret(false);
         return toResponse(date);
     }
 
-    // "Реалізовано": побачення переходить в Історію. Якщо його не планували через календар,
-    // ініціатором вважається той, хто натиснув "Реалізовано".
+    // "Реалізовано": побачення переходить в Історію вже як звичайне (таємниця розкривається).
+    // Якщо його не планували через календар, ініціатором вважається той, хто натиснув "Реалізовано".
     @Transactional
     public DateResponse complete(Long id, CompleteRequest request) {
-        DateIdea date = findOr404(id);
+        DateIdea date = findEditable(id);
         if (request.completedAt().isAfter(LocalDate.now())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Completion date is in the future");
         }
@@ -149,6 +174,7 @@ public class DateService {
         }
         date.setStatus(DateStatus.COMPLETED);
         date.setCompletedAt(request.completedAt());
+        date.setSecret(false);
         return toResponse(date);
     }
 
@@ -158,11 +184,49 @@ public class DateService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Date " + id + " not found"));
     }
 
+    // Змінювати таємне побачення до "Реалізовано" може лише той, хто його запланував:
+    // інакше партнер міг би перепланувати, видалити чи "реалізувати" ідею і зіпсувати сюрприз
+    private DateIdea findEditable(Long id) {
+        DateIdea date = findOr404(id);
+        if (hiddenFrom(date, currentUser.get())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ця ідея зараз недоступна для змін");
+        }
+        return date;
+    }
+
+    // Таємне побачення, яке запланував не я: його зміст від мене прихований
+    static boolean hiddenFrom(DateIdea d, User me) {
+        return d.isSecret() && d.getStatus() == DateStatus.PLANNED && d.getInitiatedBy() != null
+                && !d.getInitiatedBy().getId().equals(me.getId());
+    }
+
+    // Як побачення виглядає для мене: чуже таємне — як звичайна незапланована ідея
+    private DateResponse view(DateIdea d, User me) {
+        return hiddenFrom(d, me) ? asIdea(d) : toResponse(d);
+    }
+
     private DateResponse toResponse(DateIdea d) {
-        return new DateResponse(d.getId(), d.getTitle(), d.getDescription(), d.getCoverImageUrl(), d.getStatus(),
-                d.getCreatedAt(), UserResponse.from(d.getCreatedBy()), d.getPlannedDate(), d.getPlannedNote(),
-                UserResponse.from(d.getInitiatedBy()), d.getCompletedAt(),
-                d.getPhotos().stream().map(photoService::toResponse).toList());
+        return response(d, d.getStatus(), d.getPlannedDate(), d.getPlannedNote(), d.getInitiatedBy(), d.isSecret());
+    }
+
+    private DateResponse asIdea(DateIdea d) {
+        return response(d, DateStatus.IDEA, null, null, null, false);
+    }
+
+    private DateResponse response(DateIdea d, DateStatus status, LocalDate plannedDate, String plannedNote,
+            User initiatedBy, boolean secret) {
+        return new DateResponse(d.getId(), d.getTitle(), d.getDescription(), d.getCoverImageUrl(),
+                imageSizes.sizeOf(d.getCoverImageUrl()), status,
+                d.getCreatedAt(), UserResponse.from(d.getCreatedBy()), plannedDate, plannedNote,
+                UserResponse.from(initiatedBy), d.getCompletedAt(),
+                d.getPhotos().stream().map(photoService::toResponse).toList(), secret, false);
+    }
+
+    // Таємне побачення очима партнера: лише дата, підказка й ініціатор (він же "автор" запису)
+    private static DateResponse hiddenView(DateIdea d, long hiddenId) {
+        UserResponse initiator = UserResponse.from(d.getInitiatedBy());
+        return new DateResponse(hiddenId, SECRET_TITLE, null, null, null, DateStatus.PLANNED, null, initiator,
+                d.getPlannedDate(), d.getPlannedNote(), initiator, null, List.of(), true, true);
     }
 
     private static void copyFields(EntryRequest request, DateIdea date) {
