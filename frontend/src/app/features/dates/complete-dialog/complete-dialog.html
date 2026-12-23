@@ -12,8 +12,21 @@
     </section>
 
     <section class="step">
-      <h3><span class="num">2</span> Фото з побачення <small class="muted">(можна додати й пізніше)</small></h3>
+      <h3><span class="num">2</span> Де це було? <small class="muted">(точка на мапі побачень)</small></h3>
+      <app-place-picker [(place)]="place" />
+    </section>
+
+    <section class="step">
+      <h3><span class="num">3</span> Фото з побачення <small class="muted">(можна додати й пізніше)</small></h3>
       <app-photo-uploader />
+    </section>
+
+    <section class="step">
+      <h3><span class="num">4</span> Що тобі сподобалося найбільше?</h3>
+      <label class="field note-field">
+        <span class="muted">Записку {{ partnerName() }} ти прочитаєш, коли напишеш свою</span>
+        <textarea name="note" [(ngModel)]="note" rows="3" maxlength="1000" placeholder="Кілька щирих слів — можна й пізніше в Історії"></textarea>
+      </label>
     </section>
 
     @if (error()) {

@@ -2,6 +2,7 @@ package com.planning.backend.client;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -15,15 +16,38 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 
 // Telegram Bot API (https://api.telegram.org/bot<токен>/<метод>):
-//   sendMessage — надіслати текст у чат (пароль, сповіщення про побачення)
-//   getUpdates  — забрати нові повідомлення боту (long polling, див. service/telegram/TelegramPoller)
-//   getMe       — перевірити, що токен належить саме боту з telegram.bot-username
+//   sendMessage         — надіслати текст у чат (пароль, сповіщення, відповіді бота; можна з кнопками)
+//   editMessageText     — змінити вже надіслане повідомлення (прибрати кнопки після вибору)
+//   answerCallbackQuery — відповісти на натискання кнопки (інакше на ній "крутиться" годинник)
+//   getUpdates          — забрати нові повідомлення й натискання кнопок (long polling, див. TelegramPoller)
+//   getFile + /file/... — завантажити фото, надіслане боту
+//   getMe               — перевірити, що токен належить саме боту з telegram.bot-username
 // Токен і ім'я бота (UstyBM_bot) лежать у backend/secrets.properties.
 @Component
 public class TelegramClient {
 
-    // Нове повідомлення боту: від кого (chat_id) і текст
-    public record Update(long updateId, Long chatId, String text) {
+    // Фото з Telegram завжди в JPEG; більші за 10 МБ (як і для звичайних завантажень) не беремо
+    private static final long MAX_PHOTO_BYTES = 10L * 1024 * 1024;
+
+    // Нове оновлення: повідомлення в чаті або натискання кнопки під повідомленням бота
+    public record Update(long updateId, Message message, Callback callback) {
+    }
+
+    // Повідомлення боту. photo — найбільший розмір надісланого фото (null — фото немає);
+    // mediaGroupId != null — частина альбому з кількох фото/відео; document — файл (у т.ч. фото "файлом")
+    public record Message(long messageId, Long chatId, boolean privateChat, String text, String caption,
+            Photo photo, String mediaGroupId, boolean document) {
+    }
+
+    public record Photo(String fileId, Long fileSize) {
+    }
+
+    // Натискання inline-кнопки: data — те, що ми самі зашили в кнопку
+    public record Callback(String id, long fromUserId, Long chatId, Long messageId, String data) {
+    }
+
+    // Кнопка під повідомленням: текст на кнопці і data, що повернеться в Callback
+    public record Button(String text, String data) {
     }
 
     private final String botToken;
@@ -55,20 +79,69 @@ public class TelegramClient {
     }
 
     public void sendMessage(long chatId, String text) {
-        http.post()
-                .uri("https://api.telegram.org/bot{token}/sendMessage", botToken)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(Map.of("chat_id", chatId, "text", text))
-                .retrieve()
-                .toBodilessEntity();
+        call("sendMessage", Map.of("chat_id", chatId, "text", text));
     }
 
-    // Чекає до timeoutSeconds на нові повідомлення; offset = id останнього обробленого + 1
+    // Відповідь на конкретне повідомлення з рядом кнопок під нею
+    public void sendMessage(long chatId, String text, Long replyTo, List<List<Button>> keyboard) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("chat_id", chatId);
+        body.put("text", text);
+        if (replyTo != null) {
+            body.put("reply_parameters", Map.of("message_id", replyTo, "allow_sending_without_reply", true));
+        }
+        if (keyboard != null) {
+            body.put("reply_markup", Map.of("inline_keyboard", toInline(keyboard)));
+        }
+        call("sendMessage", body);
+    }
+
+    // Новий текст повідомлення бота; кнопки під ним зникають
+    public void editMessageText(long chatId, long messageId, String text) {
+        call("editMessageText", Map.of("chat_id", chatId, "message_id", messageId, "text", text,
+                "reply_markup", Map.of("inline_keyboard", List.of())));
+    }
+
+    // Коротка спливна підказка після натискання кнопки (text може бути null)
+    public void answerCallback(String callbackId, String text) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("callback_query_id", callbackId);
+        if (text != null) {
+            body.put("text", text);
+        }
+        call("answerCallbackQuery", body);
+    }
+
+    // Байти фото за file_id: getFile дає шлях на серверах Telegram, далі — звичайне завантаження
+    public byte[] downloadFile(String fileId) {
+        JsonNode file = http.post()
+                .uri("https://api.telegram.org/bot{token}/getFile", botToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("file_id", fileId))
+                .retrieve()
+                .body(JsonNode.class);
+        JsonNode result = file == null ? null : file.path("result");
+        String path = result == null ? null : result.path("file_path").asString(null);
+        if (path == null || result.path("file_size").asLong(0) > MAX_PHOTO_BYTES) {
+            throw new IllegalStateException("Telegram file is unavailable or too large");
+        }
+        byte[] bytes = http.get()
+                .uri("https://api.telegram.org/file/bot{token}/{path}", botToken, path)
+                .retrieve()
+                .body(byte[].class);
+        if (bytes == null || bytes.length == 0 || bytes.length > MAX_PHOTO_BYTES) {
+            throw new IllegalStateException("Telegram file is empty or too large");
+        }
+        return bytes;
+    }
+
+    // Чекає до timeoutSeconds на нові оновлення; offset = id останнього обробленого + 1
     // (так Telegram розуміє, що попередні вже оброблені, і більше їх не віддає)
     public List<Update> getUpdates(long offset, int timeoutSeconds) {
         JsonNode body = http.get()
                 .uri("https://api.telegram.org/bot{token}/getUpdates?offset={offset}&timeout={timeout}"
-                        + "&allowed_updates=[\"message\"]", botToken, offset, timeoutSeconds)
+                        + "&allowed_updates={allowed}", botToken, offset, timeoutSeconds,
+                        "[\"message\",\"callback_query\"]")
                 .retrieve()
                 .body(JsonNode.class);
         List<Update> updates = new ArrayList<>();
@@ -76,12 +149,50 @@ public class TelegramClient {
             return updates;
         }
         for (JsonNode u : body.path("result")) {
-            JsonNode message = u.path("message");
-            Long chatId = message.path("chat").has("id") ? message.path("chat").path("id").asLong() : null;
-            String text = message.path("text").isString() ? message.path("text").asString() : null;
-            updates.add(new Update(u.path("update_id").asLong(), chatId, text));
+            updates.add(new Update(u.path("update_id").asLong(),
+                    u.has("message") ? message(u.path("message")) : null,
+                    u.has("callback_query") ? callback(u.path("callback_query")) : null));
         }
         return updates;
+    }
+
+    private static Message message(JsonNode m) {
+        JsonNode chat = m.path("chat");
+        Photo photo = null;
+        for (JsonNode size : m.path("photo")) { // розміри від меншого до більшого — беремо останній
+            photo = new Photo(size.path("file_id").asString(), size.has("file_size") ? size.path("file_size").asLong() : null);
+        }
+        return new Message(m.path("message_id").asLong(),
+                chat.has("id") ? chat.path("id").asLong() : null,
+                "private".equals(chat.path("type").asString(null)),
+                m.path("text").asString(null),
+                m.path("caption").asString(null),
+                photo,
+                m.path("media_group_id").asString(null),
+                m.has("document"));
+    }
+
+    private static Callback callback(JsonNode c) {
+        JsonNode msg = c.path("message");
+        return new Callback(c.path("id").asString(), c.path("from").path("id").asLong(),
+                msg.path("chat").has("id") ? msg.path("chat").path("id").asLong() : null,
+                msg.has("message_id") ? msg.path("message_id").asLong() : null,
+                c.path("data").asString(null));
+    }
+
+    private static List<List<Map<String, String>>> toInline(List<List<Button>> keyboard) {
+        return keyboard.stream()
+                .map(row -> row.stream().map(b -> Map.of("text", b.text(), "callback_data", b.data())).toList())
+                .toList();
+    }
+
+    private void call(String method, Map<String, Object> body) {
+        http.post()
+                .uri("https://api.telegram.org/bot{token}/{method}", botToken, method)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve()
+                .toBodilessEntity();
     }
 
     // Ім'я бота (без @) для посилань t.me/<ім'я>?start=<код>: з telegram.bot-username,

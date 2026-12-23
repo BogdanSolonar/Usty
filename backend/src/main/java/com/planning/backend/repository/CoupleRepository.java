@@ -10,4 +10,7 @@ import com.planning.backend.entity.Couple;
 public interface CoupleRepository extends JpaRepository<Couple, Long> {
 
     List<Couple> findAllByOrderByIdAsc();
+
+    // Пари з "нашою датою" — їх бот вітає з красивими датами
+    List<Couple> findByTogetherSinceIsNotNull();
 }

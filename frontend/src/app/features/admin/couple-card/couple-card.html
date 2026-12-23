@@ -20,6 +20,20 @@
       </strong>
       <small class="muted">Пара #{{ c.id }} · створена {{ c.createdAt | date: 'd MMMM y' }}</small>
     </div>
+    <!-- "Наша дата": з неї рахуються лічильник на головній і красиві дати -->
+    <div class="since">
+      @if (editingDate()) {
+        <input #since type="date" class="since-input" [value]="c.togetherSince ?? ''" [max]="today" aria-label="Наша дата" />
+        <button class="btn btn-primary btn-sm" type="button" (click)="saveDate(since.value)">Зберегти</button>
+        <button class="btn btn-ghost btn-sm" type="button" (click)="editingDate.set(false)">Скасувати</button>
+      } @else {
+        <span class="muted">Разом з</span>
+        <strong>{{ c.togetherSince ? (c.togetherSince | date: 'd MMMM y') : 'не вказано' }}</strong>
+        @if (!justCreated()) {
+          <button class="btn btn-ghost btn-sm" type="button" (click)="editingDate.set(true)">Змінити</button>
+        }
+      }
+    </div>
     @if (!justCreated()) {
       @if (c.deletable) {
         <button class="btn btn-ghost btn-sm danger-text" type="button" (click)="remove.emit()">Видалити пару</button>

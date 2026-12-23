@@ -7,16 +7,19 @@ import { DateService } from '../../../core/services/date.service';
 import { EntryDetails } from '../../../shared/entry-details/entry-details';
 import { UserAvatar } from '../../../shared/user-avatar/user-avatar';
 import { CompleteDialog } from '../complete-dialog/complete-dialog';
+import { DateNotes } from '../date-notes/date-notes';
+import { PlaceDialog } from '../place-dialog/place-dialog';
 import { PhotoUploader } from '../photo-uploader/photo-uploader';
 import { ScoreBadge } from '../score-badge/score-badge';
 
 // Вікно побачення.
 //   Ідея / заплановане: інфо про план + зелена кнопка "✓ Реалізовано" ->
 //     поверх відкривається окреме вікно (дата + фото) -> побачення йде в Історію.
-//   Реалізоване (з Історії): галерея фото з балами якості + дозавантаження нових.
+//   Реалізоване (з Історії): галерея фото з балами якості + дозавантаження нових,
+//     місце на мапі (вказати / змінити) і записки "що сподобалося найбільше".
 @Component({
   selector: 'app-date-details',
-  imports: [EntryDetails, DatePipe, UserAvatar, CompleteDialog, PhotoUploader, ScoreBadge],
+  imports: [EntryDetails, DatePipe, UserAvatar, CompleteDialog, PhotoUploader, ScoreBadge, DateNotes, PlaceDialog],
   templateUrl: './date-details.html',
   styleUrl: './date-details.css',
 })
@@ -39,6 +42,7 @@ export class DateDetails {
   readonly plannedVerb = planned;
 
   completing = signal(false);                 // відкрите вікно "Реалізовано"
+  placing = signal(false);                    // відкрите вікно "Де це було?"
   error = signal('');
   viewing = signal<DatePhoto | null>(null);   // фото, відкрите на весь екран
 
@@ -73,6 +77,12 @@ export class DateDetails {
       },
       error: () => this.error.set('Не вдалося скасувати план.'),
     });
+  }
+
+  // Записка чи місце змінились — бекенд повернув оновлене побачення
+  onUpdated(updated: DateIdea) {
+    this.current.set(updated);
+    this.changed.emit(updated);
   }
 
   // Нове фото з Історії — одразу в галерею

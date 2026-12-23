@@ -47,3 +47,8 @@ legend {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.since {
+  max-width: 320px;
+  margin-bottom: 16px;
+}

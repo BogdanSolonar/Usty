@@ -1,0 +1,27 @@
+<div class="together">
+  <span class="label">Разом</span>
+  @if (days() > 0) {
+    <span class="count"><span class="num">{{ days() }}</span> <span class="unit">{{ dayWord() }}</span></span>
+  } @else {
+    <span class="count"><span class="unit">перший день</span></span>
+  }
+  <span class="since">з {{ since() | date: 'd MMMM y' }} · це вже {{ hours() }} год</span>
+</div>
+
+@if (todayMilestones().length) {
+  <div class="milestone today">
+    <span class="when"><span class="spark" aria-hidden="true"></span>Сьогодні</span>
+    @for (m of todayMilestones(); track m.kind + m.value) {
+      <strong>{{ m.title }}</strong>
+      <p>{{ m.text }}</p>
+    }
+  </div>
+} @else if (next(); as n) {
+  <div class="milestone">
+    <span class="when">
+      <span class="spark" aria-hidden="true"></span>{{ when() }} · {{ n.date | date: 'd MMMM y' }}
+    </span>
+    <strong>{{ n.title }}</strong>
+    <p>{{ n.text }}</p>
+  </div>
+}

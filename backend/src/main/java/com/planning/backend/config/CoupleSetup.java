@@ -1,5 +1,7 @@
 package com.planning.backend.config;
 
+import java.time.LocalDate;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,6 +28,8 @@ import com.planning.backend.repository.UserRepository;
 //   3. Записи без пари (dates, wishlist_items, dreams) -> отримують couple_id свого автора.
 //   4. Користувачі, які діяли до появи статистики в адмінці (last_activity_at порожній), ->
 //      остання активність = час їхнього найсвіжішого запису (побачення, бажання, мрія, фото).
+//   5. Пара адміна (Бодя й Марічка) без "нашої дати" -> FIRST_COUPLE_TOGETHER_SINCE.
+//      Далі дату змінює адмінка; інші пари отримують її при створенні.
 //
 // Усі кроки безпечно запускати щоразу: якщо робити нічого — нічого не змінюється.
 @Component
@@ -33,6 +37,9 @@ import com.planning.backend.repository.UserRepository;
 public class CoupleSetup implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(CoupleSetup.class);
+
+    // "Наша дата" першої пари — з неї рахуються лічильник на головній і красиві дати
+    static final LocalDate FIRST_COUPLE_TOGETHER_SINCE = LocalDate.of(2026, 10, 10);
 
     private final UserRepository users;
     private final CoupleRepository couples;
@@ -63,6 +70,7 @@ public class CoupleSetup implements ApplicationRunner {
         }
         backfillCoupleIds();
         backfillLastActivity();
+        backfillFirstCoupleDate();
     }
 
     private void seedFirstCouple() {
@@ -74,7 +82,9 @@ public class CoupleSetup implements ApplicationRunner {
             // вхід лише за паролем: за однаковими паролями не зрозуміти, хто входить
             throw new IllegalStateException("Passwords of the two users must be different");
         }
-        Couple couple = couples.save(new Couple());
+        Couple first = new Couple();
+        first.setTogetherSince(FIRST_COUPLE_TOGETHER_SINCE);
+        Couple couple = couples.save(first);
         User bodya = new User(couple, "Бодя", "Боді", PartnerRole.HE, PartnerRole.HE.getDefaultColor(),
                 passwordEncoder.encode(bodyaPassword));
         bodya.setAdmin(true);
@@ -136,6 +146,17 @@ public class CoupleSetup implements ApplicationRunner {
                 where u.id = x.uid and u.last_activity_at is null""");
         if (updated > 0) {
             log.info("Estimated last activity for {} existing users from their records", updated);
+        }
+    }
+
+    private void backfillFirstCoupleDate() {
+        int updated = jdbc.update("""
+                update couples set together_since = ?
+                where together_since is null
+                  and id = (select couple_id from users where is_admin order by id limit 1)""",
+                FIRST_COUPLE_TOGETHER_SINCE);
+        if (updated > 0) {
+            log.info("Set the first couple's date: {}", FIRST_COUPLE_TOGETHER_SINCE);
         }
     }
 

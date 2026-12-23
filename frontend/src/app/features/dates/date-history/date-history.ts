@@ -7,15 +7,17 @@ import { DateService } from '../../../core/services/date.service';
 import { EntryForm } from '../../../shared/entry-form/entry-form';
 import { PageHero } from '../../../shared/page-hero/page-hero';
 import { DateDetails } from '../date-details/date-details';
+import { DatesMap } from '../../../shared/map/dates-map';
 import { UserAvatar } from '../../../shared/user-avatar/user-avatar';
 
-// "Історія": реалізовані побачення рядками списку (мініатюра, назва, дата · кількість фото).
+// "Історія": реалізовані побачення рядками списку (мініатюра, назва, дата · кількість фото · записки),
+// праворуч — мапа побачень (пін з фото на кожному позначеному місці).
 // Клік — перегляд усіх фото і дозавантаження нових.
 @Component({
   selector: 'app-date-history',
-  imports: [PageHero, DateDetails, EntryForm, UserAvatar, DatePipe],
+  imports: [PageHero, DateDetails, EntryForm, UserAvatar, DatePipe, DatesMap],
   templateUrl: './date-history.html',
-  styleUrls: ['../../../shared/styles/list-row.css', '../dates-shared.css'],
+  styleUrls: ['../../../shared/styles/list-row.css', '../dates-shared.css', './date-history.css'],
 })
 export class DateHistory implements OnInit {
   private dateService = inject(DateService);
@@ -29,6 +31,7 @@ export class DateHistory implements OnInit {
 
   modal = signal<'none' | 'details' | 'form'>('none');
   selected = signal<DateIdea | null>(null);
+  hovered = signal<number | null>(null); // рядок під мишкою — мапа показує його місце
 
   saveFn = (request: EntryRequest) => this.dateService.update(this.selected()!.id, request);
 

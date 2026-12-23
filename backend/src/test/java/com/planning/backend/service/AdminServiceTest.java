@@ -5,6 +5,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,6 +25,7 @@ import com.planning.backend.repository.CoupleRepository;
 import com.planning.backend.repository.DatePhotoRepository;
 import com.planning.backend.repository.DateRepository;
 import com.planning.backend.repository.DreamRepository;
+import com.planning.backend.repository.LetterRepository;
 import com.planning.backend.repository.UserRepository;
 import com.planning.backend.repository.WishlistItemRepository;
 import com.planning.backend.security.CurrentUser;
@@ -40,7 +42,7 @@ class AdminServiceTest {
             mock(WishlistItemRepository.class), mock(DreamRepository.class), mock(DatePhotoRepository.class),
             mock(PasswordEncoder.class),
             mock(PasswordVault.class), mock(InviteService.class), mock(TelegramClient.class),
-            mock(ImageStorageService.class));
+            mock(ImageStorageService.class), mock(LetterRepository.class));
 
     private static HttpStatusCode status(Throwable e) {
         return ((ResponseStatusException) e).getStatusCode();
@@ -55,7 +57,7 @@ class AdminServiceTest {
         assertThatThrownBy(admin::list).satisfies(e -> status(e).isSameCodeAs(HttpStatus.FORBIDDEN));
         assertThatThrownBy(admin::overview).satisfies(e -> status(e).isSameCodeAs(HttpStatus.FORBIDDEN));
         assertThatThrownBy(() -> admin.newInvite(1L, 1L)).satisfies(e -> status(e).isSameCodeAs(HttpStatus.FORBIDDEN));
-        assertThatThrownBy(() -> admin.create(new CreateCoupleRequest(p, p)))
+        assertThatThrownBy(() -> admin.create(new CreateCoupleRequest(p, p, LocalDate.of(2026, 10, 10))))
                 .satisfies(e -> status(e).isSameCodeAs(HttpStatus.FORBIDDEN));
         assertThatThrownBy(() -> admin.resetPassword(1L, 1L))
                 .satisfies(e -> status(e).isSameCodeAs(HttpStatus.FORBIDDEN));
@@ -79,7 +81,7 @@ class AdminServiceTest {
         when(currentUser.requireAdmin()).thenReturn(null);
         PartnerRequest he = new PartnerRequest("Андрій", null, null, "same-pass");
         PartnerRequest she = new PartnerRequest("Олена", null, null, "same-pass");
-        assertThatThrownBy(() -> admin.create(new CreateCoupleRequest(he, she)))
+        assertThatThrownBy(() -> admin.create(new CreateCoupleRequest(he, she, LocalDate.of(2026, 10, 10))))
                 .satisfies(e -> status(e).isSameCodeAs(HttpStatus.BAD_REQUEST));
     }
 }

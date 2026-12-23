@@ -1,0 +1,133 @@
+h3 {
+  margin: 22px 0 10px;
+  font-size: 17px;
+}
+
+h3 .muted {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: var(--card-border);
+  background: var(--surface-2);
+}
+
+.note.mine {
+  background: var(--accent-tint);
+  border-color: var(--accent-ring);
+}
+
+.note blockquote {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.note figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.note.waiting {
+  justify-content: center;
+  border-style: dashed;
+  text-align: center;
+}
+
+.note.waiting p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.write {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.write textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  font: inherit;
+  resize: vertical;
+  background: var(--surface);
+}
+
+.write textarea:focus {
+  outline: none;
+  border-color: var(--accent-ring);
+  box-shadow: 0 0 0 3px var(--accent-tint);
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+}
+
+.locked {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--accent-dark);
+  background: var(--accent-tint);
+}
+
+.lock {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--accent);
+}
+
+.write-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.link-btn {
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  color: var(--accent-dark);
+  font: inherit;
+  font-weight: 600;
+  background: none;
+  cursor: pointer;
+}

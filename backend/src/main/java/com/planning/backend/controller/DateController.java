@@ -20,6 +20,8 @@ import com.planning.backend.dto.EntryRequest;
 import com.planning.backend.dto.date.CompleteRequest;
 import com.planning.backend.dto.date.DatePhotoResponse;
 import com.planning.backend.dto.date.DateResponse;
+import com.planning.backend.dto.date.NoteRequest;
+import com.planning.backend.dto.date.PlaceRequest;
 import com.planning.backend.dto.date.PlanRequest;
 import com.planning.backend.service.DatePhotoService;
 import com.planning.backend.service.DateService;
@@ -80,10 +82,23 @@ public class DateController {
         return dateService.cancelPlan(id);
     }
 
-    // POST /api/dates/5/complete {"completedAt": "2026-12-01"} -> COMPLETED (переходить в Історію)
+    // POST /api/dates/5/complete {"completedAt": "2026-12-01", "place": {"latitude": 49.84, "longitude": 24.03}}
+    //   -> COMPLETED (переходить в Історію); place необов'язкове
     @PostMapping("/{id}/complete")
     public DateResponse complete(@PathVariable Long id, @Valid @RequestBody CompleteRequest request) {
         return dateService.complete(id, request);
+    }
+
+    // PUT /api/dates/5/place {"latitude": 49.84, "longitude": 24.03} -> точка на мапі (null, null — прибрати)
+    @PutMapping("/{id}/place")
+    public DateResponse setPlace(@PathVariable Long id, @Valid @RequestBody PlaceRequest request) {
+        return dateService.setPlace(id, request);
+    }
+
+    // PUT /api/dates/5/notes/me {"text": "..."} -> моя записка "що сподобалося найбільше"
+    @PutMapping("/{id}/notes/me")
+    public DateResponse writeNote(@PathVariable Long id, @Valid @RequestBody NoteRequest request) {
+        return dateService.writeNote(id, request.text());
     }
 
     // POST /api/dates/5/photos (multipart, одне або кілька полів "files") -> збережені фото з оцінками

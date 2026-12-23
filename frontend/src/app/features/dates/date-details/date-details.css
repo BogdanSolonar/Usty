@@ -225,3 +225,22 @@ h3 {
   font-weight: 700;
   background: var(--accent);
 }
+
+/* Місце на мапі побачень */
+.place-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.place-dot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-ring);
+}

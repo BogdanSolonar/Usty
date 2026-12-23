@@ -49,13 +49,36 @@ public class NotificationService {
         return chats;
     }
 
+    // Чат другої людини з моєї пари (записки до побачень)
+    public List<Long> partnerChats(User me) {
+        return users.findByCouple_IdOrderByIdAsc(me.getCoupleId()).stream()
+                .filter(u -> !u.getId().equals(me.getId()))
+                .map(User::getTelegramChatId)
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    // Telegram-чат однієї людини (листи з капсули часу, записки) — порожньо, якщо бота не прив'язано
+    public List<Long> chatOf(User user) {
+        return user.getTelegramChatId() == null ? List.of() : List.of(user.getTelegramChatId());
+    }
+
     @Async
     public void datePlanned(PlannedDate planned, List<Long> chatIds) {
+        deliver(messageText(planned), chatIds);
+    }
+
+    // Будь-яке готове повідомлення (красиві дати, листи, записки) — так само у фоні
+    @Async
+    public void send(String text, List<Long> chatIds) {
+        deliver(text, chatIds);
+    }
+
+    private void deliver(String text, List<Long> chatIds) {
         if (!telegram.isEnabled() || chatIds.isEmpty()) {
-            log.info("No Telegram recipients for this couple: skipping notification");
+            log.info("No Telegram recipients: skipping notification");
             return;
         }
-        String text = messageText(planned);
         for (Long chatId : chatIds) {
             try {
                 telegram.sendMessage(chatId, text);

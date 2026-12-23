@@ -1,0 +1,52 @@
+@if (next(); as l) {
+  <button
+    #peek
+    type="button"
+    class="peek"
+    [class.away]="stage() !== 'closed'"
+    [attr.aria-label]="'Тобі лист від ' + l.author.nameGenitive"
+    (click)="show()"
+  >
+    <span class="wiggle"><app-envelope variant="love" /></span>
+    @if (more() > 0) {
+      <span class="more num">+{{ more() }}</span>
+    }
+    <span class="tip" aria-hidden="true">
+      <strong>Тобі лист!</strong>
+      <span>Від {{ l.author.nameGenitive }}</span>
+    </span>
+  </button>
+}
+
+@if (stage() !== 'closed') {
+  @let l = current()!;
+  <div class="overlay" [class.leaving]="leaving()" [class.reading]="stage() === 'read'" (click)="close()">
+    <button type="button" class="close" aria-label="Закрити" (click)="close()">✕</button>
+
+    <div #big class="sealed" role="dialog" aria-modal="true" aria-label="Лист" (click)="$event.stopPropagation()">
+      <button
+        type="button"
+        class="envelope-button"
+        aria-label="Відкрити конверт"
+        [disabled]="stage() !== 'sealed'"
+        (click)="breakSeal()"
+      >
+        <app-envelope variant="love" [open]="stage() !== 'sealed'" />
+      </button>
+      <p class="signature">
+        Від {{ l.author.nameGenitive }} · написано {{ l.createdAt | date: "d MMMM y 'о' HH:mm" }}
+      </p>
+      <p class="hint">Натисни на печатку</p>
+    </div>
+
+    @if (content(); as c) {
+      <article class="letter" (click)="$event.stopPropagation()">
+        <p class="text">{{ c.text }}</p>
+        <p class="sign">
+          <span>{{ c.author.name }}</span>
+          <span>{{ c.createdAt | date: "d MMMM y 'о' HH:mm" }}</span>
+        </p>
+      </article>
+    }
+  </div>
+}

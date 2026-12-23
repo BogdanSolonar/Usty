@@ -20,24 +20,38 @@
     }
 
     @if (dates().length) {
-      <ul class="rows history">
-        @for (d of dates(); track d.id) {
-          <li>
-            <button type="button" class="row" (click)="openDetails(d)">
-              @if (cover(d); as url) {
-                <img class="row-thumb" [src]="url" alt="" loading="lazy" (error)="$any($event.target).style.visibility = 'hidden'" />
-              } @else {
-                <span class="row-thumb placeholder" aria-hidden="true">🌹</span>
-              }
-              <span class="row-body">
-                <span class="row-title">{{ d.title }}</span>
-                <span class="row-meta">{{ d.completedAt | date: 'd MMMM y' }} · {{ d.photos.length }} фото</span>
-              </span>
-              <app-user-avatar [user]="d.createdBy" [size]="28" />
-            </button>
-          </li>
-        }
-      </ul>
+      <div class="history-layout">
+        <ul class="rows history" (mouseleave)="hovered.set(null)">
+          @for (d of dates(); track d.id) {
+            <li (mouseenter)="hovered.set(d.id)" (focusin)="hovered.set(d.id)">
+              <button type="button" class="row" [class.on-map]="hovered() === d.id && d.latitude != null" (click)="openDetails(d)">
+                @if (cover(d); as url) {
+                  <img class="row-thumb" [src]="url" alt="" loading="lazy" (error)="$any($event.target).style.visibility = 'hidden'" />
+                } @else {
+                  <span class="row-thumb placeholder" aria-hidden="true">🌹</span>
+                }
+                <span class="row-body">
+                  <span class="row-title">{{ d.title }}</span>
+                  <span class="row-meta">
+                    {{ d.completedAt | date: 'd MMMM y' }} · {{ d.photos.length }} фото
+                    @if (d.partnerNoteWaiting) {
+                      · <span class="accent">записка чекає на тебе</span>
+                    } @else if (d.notes.length === 2) {
+                      · обидві записки
+                    }
+                  </span>
+                </span>
+                <app-user-avatar [user]="d.createdBy" [size]="28" />
+              </button>
+            </li>
+          }
+        </ul>
+
+        <!-- Мапа побачень: де ви були разом; наведення на рядок — мапа перелітає до цього місця -->
+        <aside class="history-map">
+          <app-dates-map [dates]="dates()" [focus]="hovered()" (open)="openDetails($event)" />
+        </aside>
+      </div>
     }
   </div>
 </main>

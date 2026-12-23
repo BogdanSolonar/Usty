@@ -1,9 +1,9 @@
 .home {
   position: relative;
   display: grid;
-  place-items: center;
+  place-items: start center; /* лічильник угорі на рівні шапки пари, плитки одразу під ним */
   min-height: 100vh;
-  padding: clamp(24px, 6vh, 64px) clamp(20px, 6vw, 96px);
+  padding: 18px clamp(20px, 6vw, 96px) clamp(24px, 5vh, 48px);
   overflow: hidden;
   /* базовий тон — глибокий сливово-нічний, між бурштином "Побачень" і синявою "Мрій" */
   background: #17121c;
@@ -225,5 +225,48 @@
   /* на сенсорних екранах наведення немає — не залишаємо картку збільшеною */
   .panel:hover {
     transform: none;
+  }
+}
+
+/* Лічильник "Разом" над панелями */
+.home-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(20px, 3.2vh, 32px);
+  width: 100%;
+}
+
+/* дати пари ще не вказано — лічильника немає, плитки стоять нижче шапки */
+.home-main:not(:has(app-together-counter)) {
+  padding-top: clamp(64px, 10vh, 120px);
+}
+
+/* з лічильником панелі трохи нижчі, щоб усе вмістилось на екрані (пропорції 3:5 зберігаються) */
+@media (min-width: 901px) {
+  .home-main:has(app-together-counter) .panel {
+    width: min(clamp(200px, 22vw, 340px), calc((100vh - 330px) * 0.6));
+    min-width: 180px;
+  }
+}
+
+/* Капсула часу: конвертики визирають з-за лівого краю (обрізаються краєм екрана) */
+.letters {
+  position: absolute;
+  top: 48px; /* з запасом: відкритий клапан (60% висоти конверта) не обрізається верхнім краєм */
+  left: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+@media (max-width: 560px) {
+  .letters {
+    top: 40px;
+    gap: 12px;
   }
 }

@@ -109,6 +109,14 @@ export class AdminPage implements OnInit {
     this.adminService.newInvite(couple.id, member.id).subscribe((updated) => this.replace(updated));
   }
 
+  // "Наша дата" пари змінена в картці
+  setTogetherSince(couple: Couple, date: string) {
+    this.adminService.setTogetherSince(couple.id, date).subscribe({
+      next: (updated) => this.replace(updated),
+      error: () => this.failed('Не вдалося змінити дату.'),
+    });
+  }
+
   askDelete(couple: Couple) {
     const names = couple.members.map((m) => m.name).join(' і ');
     this.confirmation.set({

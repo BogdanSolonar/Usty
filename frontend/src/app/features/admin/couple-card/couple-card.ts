@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { Couple, Member } from '../../../core/models/admin.model';
 import { User } from '../../../core/models/user.model';
 import { UserAvatar } from '../../../shared/user-avatar/user-avatar';
-import { timeAgo } from '../../../shared/utils/dates';
+import { timeAgo, todayIso } from '../../../shared/utils/dates';
 
 // Картка пари в адмінці: двоє користувачів — чи входили, остання активність, скільки чого створили,
 // статус Telegram, посилання на бота і ще не доставлений пароль.
@@ -21,6 +21,10 @@ export class CoupleCard {
   reset = output<Member>();   // "Новий пароль і посилання"
   invite = output<Member>();  // "Посилання для Telegram" (без зміни пароля)
   remove = output<void>();    // "Видалити пару"
+  togetherSince = output<string>(); // нова "наша дата" пари
+
+  editingDate = signal(false);
+  readonly today = todayIso();
 
   revealed = signal<Set<number>>(new Set());   // id тих, чий пароль зараз показано
   copied = signal<string | null>(null);        // що щойно скопійовано (для підказки "Скопійовано")
@@ -41,6 +45,11 @@ export class CoupleCard {
       if (!next.delete(m.id)) next.add(m.id);
       return next;
     });
+  }
+
+  saveDate(value: string) {
+    this.editingDate.set(false);
+    if (value && value !== this.couple().togetherSince) this.togetherSince.emit(value);
   }
 
   copy(text: string, key: string) {

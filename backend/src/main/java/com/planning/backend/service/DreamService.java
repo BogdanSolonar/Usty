@@ -44,12 +44,17 @@ public class DreamService {
 
     @Transactional
     public DreamResponse create(EntryRequest request) {
-        User me = currentUser.get();
+        return toResponse(createAs(currentUser.get(), request));
+    }
+
+    // Нова мрія від імені author (сайт або Telegram-бот): належить його парі, ще не здійснена
+    @Transactional
+    public Dream createAs(User author, EntryRequest request) {
         Dream dream = new Dream();
-        dream.setCreatedBy(me);
-        dream.setCouple(me.getCouple());
+        dream.setCreatedBy(author);
+        dream.setCouple(author.getCouple());
         copyFields(request, dream);
-        return toResponse(dreams.save(dream));
+        return dreams.save(dream);
     }
 
     @Transactional

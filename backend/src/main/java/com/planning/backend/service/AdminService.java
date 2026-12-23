@@ -1,5 +1,6 @@
 package com.planning.backend.service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -32,6 +33,7 @@ import com.planning.backend.repository.CoupleRepository;
 import com.planning.backend.repository.DatePhotoRepository;
 import com.planning.backend.repository.DateRepository;
 import com.planning.backend.repository.DreamRepository;
+import com.planning.backend.repository.LetterRepository;
 import com.planning.backend.repository.UserRepository;
 import com.planning.backend.repository.WishlistItemRepository;
 import com.planning.backend.security.CurrentUser;
@@ -61,11 +63,12 @@ public class AdminService {
     private final InviteService invites;
     private final TelegramClient telegram;
     private final ImageStorageService imageStorage;
+    private final LetterRepository letters;
 
     public AdminService(CurrentUser currentUser, CoupleRepository couples, UserRepository users,
             DateRepository dates, WishlistItemRepository wishes, DreamRepository dreams, DatePhotoRepository photos,
             PasswordEncoder passwordEncoder, PasswordVault vault, InviteService invites, TelegramClient telegram,
-            ImageStorageService imageStorage) {
+            ImageStorageService imageStorage, LetterRepository letters) {
         this.currentUser = currentUser;
         this.couples = couples;
         this.users = users;
@@ -78,6 +81,7 @@ public class AdminService {
         this.invites = invites;
         this.telegram = telegram;
         this.imageStorage = imageStorage;
+        this.letters = letters;
     }
 
     // Усі пари з користувачами
@@ -114,9 +118,22 @@ public class AdminService {
         ensureUnused(hePassword);
         ensureUnused(shePassword);
 
-        Couple couple = couples.save(new Couple());
+        Couple couple = new Couple();
+        couple.setTogetherSince(request.togetherSince());
+        couple = couples.save(couple);
         newMember(couple, request.he(), PartnerRole.HE, hePassword);
         newMember(couple, request.she(), PartnerRole.SHE, shePassword);
+        return toView(couple);
+    }
+
+    // Змінити "нашу дату" пари (лічильник на головній і красиві дати рахуються від неї)
+    @Transactional
+    public CoupleView setTogetherSince(Long coupleId, LocalDate togetherSince) {
+        currentUser.requireAdmin();
+        Couple couple = couples.findById(coupleId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Couple not found"));
+        couple.setTogetherSince(togetherSince);
+        couple.setMilestoneNotifiedOn(null); // нова дата — нові красиві дати, зокрема й сьогоднішня
         return toView(couple);
     }
 
@@ -172,6 +189,7 @@ public class AdminService {
         dates.deleteAll(coupleDates); // фото з побачень видаляються каскадом
         wishes.deleteAll(coupleWishes);
         dreams.deleteAll(coupleDreams);
+        letters.deleteAll(letters.findByCouple_Id(coupleId)); // листи посилаються на обох користувачів
         users.deleteAll(members);
         couples.delete(couple);
 
@@ -227,7 +245,7 @@ public class AdminService {
         List<User> members = users.findByCouple_IdOrderByIdAsc(couple.getId());
         List<MemberView> views = members.stream().map(this::toView).toList();
         return new CoupleView(couple.getId(), couple.getCreatedAt(), views,
-                members.stream().noneMatch(User::isAdmin), telegram.botUsername() != null);
+                members.stream().noneMatch(User::isAdmin), telegram.botUsername() != null, couple.getTogetherSince());
     }
 
     private MemberView toView(User user) {

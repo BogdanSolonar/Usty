@@ -47,6 +47,7 @@ export interface Couple {
   members: Member[];
   deletable: boolean;      // пару адміна видалити не можна
   botConfigured: boolean;  // false — посилань немає, паролі треба передати вручну
+  togetherSince: string | null; // "наша дата" пари (null — ще не вказана)
 }
 
 // Форма одного з пари; порожні поля бекенд заповнить сам (колір за роллю, пароль згенерує)
@@ -60,4 +61,5 @@ export interface PartnerForm {
 export interface CreateCoupleRequest {
   he: PartnerForm;
   she: PartnerForm;
+  togetherSince: string;   // "наша дата": з якого дня разом ("2026-10-10")
 }

@@ -90,6 +90,16 @@ public class ImageStorageService {
         return save(new ByteArrayInputStream(image.bytes()), image.contentType(), Folder.COVERS);
     }
 
+    // Фото, надіслане боту в Telegram (стиснені фото там завжди JPEG) — обкладинка нового запису
+    public String saveFromTelegram(byte[] bytes) throws IOException {
+        boolean jpeg = bytes.length > 3 && (bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8
+                && (bytes[2] & 0xFF) == 0xFF;
+        if (bytes.length > MAX_BYTES || !jpeg) {
+            throw badRequest("The Telegram photo is not a JPEG image");
+        }
+        return save(new ByteArrayInputStream(bytes), "image/jpeg", Folder.COVERS);
+    }
+
     // Шлях на диску для нашого "/uploads/..." (null — якщо посилання зовнішнє або підозріле)
     public Path toLocalFile(String imageUrl) {
         if (imageUrl == null || !imageUrl.startsWith(URL_PREFIX)) {

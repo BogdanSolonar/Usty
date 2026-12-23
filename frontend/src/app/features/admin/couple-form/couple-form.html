@@ -6,6 +6,11 @@
       свій пароль. Паролі також буде видно тут — на випадок, якщо треба передати вручну.
     </p>
 
+    <label class="field since">
+      <span>Наша дата <small class="muted">— з якого дня разом (лічильник на головній і привітання з красивими датами)</small></span>
+      <input type="date" name="togetherSince" [(ngModel)]="togetherSince" [max]="today" required />
+    </label>
+
     <div class="partners">
       @for (p of partners; track p.key) {
         @let f = form(p.key);

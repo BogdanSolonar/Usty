@@ -1,0 +1,54 @@
+<section class="notes">
+  <h3>Записки <span class="muted">— що сподобалося найбільше</span></h3>
+
+  @if (mine() && !editing()) {
+    <div class="pair">
+      @for (n of [mine()!, theirs()]; track $index) {
+        @if (n) {
+          <figure class="note" [class.mine]="n.author.id === me()?.id">
+            <blockquote>{{ n.text }}</blockquote>
+            <figcaption>
+              <app-user-avatar [user]="n.author" [size]="22" />
+              {{ n.author.name }} · {{ n.updatedAt | date: 'd MMM y' }}
+              @if (n.author.id === me()?.id) {
+                <button type="button" class="link-btn" (click)="edit()">Змінити</button>
+              }
+            </figcaption>
+          </figure>
+        } @else {
+          <div class="note waiting">
+            <p>{{ partnerName() }} ще не {{ partnerWrote() }} свою записку.</p>
+            <small class="muted">Коли напише — прийде сповіщення в Telegram.</small>
+          </div>
+        }
+      }
+    </div>
+  } @else {
+    <div class="write">
+      @if (!mine()) {
+        @if (date().partnerNoteWaiting) {
+          <p class="locked">
+            <span class="lock" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+            </span>
+            {{ partnerName() }} уже {{ partnerWrote() }} записку — напиши свою, і вона відкриється.
+          </p>
+        } @else {
+          <p class="muted hint">Записку {{ partner()?.nameGenitive || partnerName() }} ти побачиш, коли напишеш свою.</p>
+        }
+      }
+      <textarea name="note" [(ngModel)]="text" rows="3" maxlength="1000" placeholder="Що тобі сподобалося найбільше?"></textarea>
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+      <div class="write-actions">
+        @if (editing()) {
+          <button type="button" class="btn btn-ghost btn-sm" (click)="editing.set(false)">Скасувати</button>
+        }
+        <button type="button" class="btn btn-primary btn-sm" [disabled]="!text.trim() || saving()" (click)="save()">
+          {{ saving() ? 'Зберігаю…' : 'Зберегти записку' }}
+        </button>
+      </div>
+    </div>
+  }
+</section>

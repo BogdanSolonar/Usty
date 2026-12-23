@@ -1,0 +1,41 @@
+/* Список реалізованих ліворуч, мапа побачень праворуч (липка — лишається на місці під час прокрутки) */
+.history-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.85fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.history-layout .history {
+  max-width: none;
+}
+
+.history-map {
+  position: sticky;
+  top: 96px;
+  height: calc(100vh - 140px);
+  min-height: 360px;
+}
+
+.history-map app-dates-map {
+  height: 100%;
+}
+
+/* Планшет і телефон: мапа над списком, невисока */
+@media (max-width: 900px) {
+  .history-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .history-map {
+    position: static;
+    order: -1;
+    height: 320px;
+    min-height: 0;
+  }
+}
+
+/* рядок, чиє місце зараз показує мапа */
+.history .row.on-map {
+  background: var(--accent-tint);
+}

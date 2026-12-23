@@ -223,3 +223,24 @@ code.value {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* "Наша дата" пари: з неї рахуються лічильник на головній і красиві дати */
+.since {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  background: var(--surface-2);
+  border: var(--card-border);
+}
+
+.since-input {
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  font: inherit;
+  background: var(--surface);
+}

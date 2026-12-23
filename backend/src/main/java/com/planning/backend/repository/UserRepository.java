@@ -26,6 +26,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
     // Telegram-бот: чий це код запрошення з /start <код>
     Optional<User> findByInviteToken(String inviteToken);
 
+    // Telegram-бот: хто пише з цього чату (зазвичай рівно один; кілька — неоднозначно, тоді нікого)
+    List<User> findByTelegramChatId(Long telegramChatId);
+
     // Остання активність: один UPDATE після кожної успішної зміни даних (security/ActivityTracker)
     @Modifying
     @Transactional

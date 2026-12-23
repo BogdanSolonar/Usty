@@ -13,6 +13,9 @@ import com.planning.backend.entity.DateStatus;
 //   hidden — чуже таємне побачення, як його бачить партнер: назва "Таємне побачення", без фото й опису,
 //            createdAt = null, а id від'ємний, щоб не збігався з ідеєю і її не можна було вгадати.
 //            Саму ідею партнер тим часом бачить у списку як звичайну ідею.
+//   latitude / longitude — точка на мапі побачень (null — місце не вказане).
+//   notes — записки, які мені можна бачити: моя, а партнерова — лише якщо я вже написав(ла) свою;
+//   partnerNoteWaiting — партнер уже написав, а я ще ні (записка чекає на мою).
 public record DateResponse(
         Long id,
         String title,
@@ -28,5 +31,9 @@ public record DateResponse(
         LocalDate completedAt,
         List<DatePhotoResponse> photos,
         boolean secret,
-        boolean hidden) {
+        boolean hidden,
+        Double latitude,
+        Double longitude,
+        List<DateNoteResponse> notes,
+        boolean partnerNoteWaiting) {
 }

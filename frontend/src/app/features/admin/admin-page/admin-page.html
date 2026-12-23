@@ -15,7 +15,7 @@
       </h2>
       <div class="list">
         @for (c of couples(); track c.id) {
-          <app-couple-card [couple]="c" (reset)="askReset(c, $event)" (invite)="newInvite(c, $event)" (remove)="askDelete(c)" />
+          <app-couple-card [couple]="c" (reset)="askReset(c, $event)" (invite)="newInvite(c, $event)" (remove)="askDelete(c)" (togetherSince)="setTogetherSince(c, $event)" />
         }
       </div>
     }

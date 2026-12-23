@@ -31,6 +31,11 @@ export class AdminService {
     return this.http.post<Couple>(`/api/admin/couples/${coupleId}/users/${userId}/invite`, {});
   }
 
+  // "Наша дата" пари (лічильник на головній і красиві дати)
+  setTogetherSince(coupleId: number, togetherSince: string): Observable<Couple> {
+    return this.http.put<Couple>(`/api/admin/couples/${coupleId}/together-since`, { togetherSince });
+  }
+
   // Пара разом з обома користувачами і всім їхнім контентом
   delete(coupleId: number): Observable<void> {
     return this.http.delete<void>(`/api/admin/couples/${coupleId}`);

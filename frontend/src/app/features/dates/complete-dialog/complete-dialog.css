@@ -36,3 +36,11 @@ h3 small {
   margin: 10px 0 0;
   text-align: center;
 }
+
+.note-field {
+  margin: 0;
+}
+
+.note-field > span {
+  font-size: 13px;
+}

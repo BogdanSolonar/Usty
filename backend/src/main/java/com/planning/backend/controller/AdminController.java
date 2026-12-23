@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.planning.backend.dto.admin.AdminOverview;
 import com.planning.backend.dto.admin.CoupleView;
 import com.planning.backend.dto.admin.CreateCoupleRequest;
+import com.planning.backend.dto.admin.TogetherSinceRequest;
 import com.planning.backend.service.AdminService;
 
 import jakarta.validation.Valid;
@@ -59,6 +61,12 @@ public class AdminController {
     @PostMapping("/{coupleId}/users/{userId}/invite")
     public CoupleView newInvite(@PathVariable Long coupleId, @PathVariable Long userId) {
         return adminService.newInvite(coupleId, userId);
+    }
+
+    // PUT /api/admin/couples/3/together-since {"togetherSince": "2026-10-10"} -> нова "наша дата" пари
+    @PutMapping("/{coupleId}/together-since")
+    public CoupleView setTogetherSince(@PathVariable Long coupleId, @Valid @RequestBody TogetherSinceRequest request) {
+        return adminService.setTogetherSince(coupleId, request.togetherSince());
     }
 
     // DELETE /api/admin/couples/3 -> пара разом з обома користувачами і всім їхнім контентом

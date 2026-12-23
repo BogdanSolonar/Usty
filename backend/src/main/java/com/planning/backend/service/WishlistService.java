@@ -42,12 +42,17 @@ public class WishlistService {
     // Власник — завжди той, хто зараз увійшов
     @Transactional
     public WishlistItemResponse create(EntryRequest request) {
-        User me = currentUser.get();
+        return toResponse(createAs(currentUser.get(), request));
+    }
+
+    // Нове бажання від імені owner (сайт або Telegram-бот): належить його парі, ще не виконане
+    @Transactional
+    public WishlistItem createAs(User owner, EntryRequest request) {
         WishlistItem item = new WishlistItem();
-        item.setOwner(me);
-        item.setCouple(me.getCouple());
+        item.setOwner(owner);
+        item.setCouple(owner.getCouple());
         copyFields(request, item);
-        return toResponse(items.save(item));
+        return items.save(item);
     }
 
     @Transactional

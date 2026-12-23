@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { DateIdea, DatePhoto } from '../models/date.model';
+import { DateIdea, DatePhoto, Place } from '../models/date.model';
 import { EntryRequest } from '../models/entry.model';
 
 // Побачення: /api/dates
@@ -41,9 +41,19 @@ export class DateService {
     return this.http.delete<DateIdea>(`/api/dates/${id}/plan`);
   }
 
-  // "Реалізовано": побачення переходить в Історію
-  complete(id: number, completedAt: string): Observable<DateIdea> {
-    return this.http.post<DateIdea>(`/api/dates/${id}/complete`, { completedAt });
+  // "Реалізовано": побачення переходить в Історію (place — точка на мапі, необов'язково)
+  complete(id: number, completedAt: string, place: Place | null = null): Observable<DateIdea> {
+    return this.http.post<DateIdea>(`/api/dates/${id}/complete`, { completedAt, place });
+  }
+
+  // Точка на мапі побачень; null — прибрати
+  setPlace(id: number, place: Place | null): Observable<DateIdea> {
+    return this.http.put<DateIdea>(`/api/dates/${id}/place`, place ?? { latitude: null, longitude: null });
+  }
+
+  // Моя записка "що сподобалося найбільше" (створити або змінити)
+  writeNote(id: number, text: string): Observable<DateIdea> {
+    return this.http.put<DateIdea>(`/api/dates/${id}/notes/me`, { text });
   }
 
   // Одне фото за запит — так можна показувати прогрес і бал кожного фото одразу

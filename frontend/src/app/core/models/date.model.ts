@@ -43,6 +43,27 @@ export interface DateIdea {
   // Чуже таємне побачення очима партнера: назва "Таємне побачення", без фото й опису, id від'ємний.
   // Саму ідею бекенд тим часом віддає окремо — як звичайну ідею, щоб її не можна було вгадати.
   hidden: boolean;
+  latitude: number | null;      // точка на мапі побачень; null — місце не вказане
+  longitude: number | null;
+  // Записки "що сподобалося найбільше": моя (першою) і партнерова — лише якщо я вже написав(ла) свою
+  notes: DateNote[];
+  partnerNoteWaiting: boolean;  // партнер уже написав, а я ще ні
+}
+
+export interface DateNote {
+  author: User;
+  text: string;
+  updatedAt: string;
+}
+
+export interface Place {
+  latitude: number;
+  longitude: number;
+}
+
+// Точка побачення на мапі, якщо вказана
+export function datePlace(d: DateIdea): Place | null {
+  return d.latitude != null && d.longitude != null ? { latitude: d.latitude, longitude: d.longitude } : null;
 }
 
 // Обкладинка побачення; у реалізованого без обкладинки — перше фото з побачення

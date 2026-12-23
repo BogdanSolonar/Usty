@@ -1,0 +1,72 @@
+<button
+  #peek
+  type="button"
+  class="peek"
+  [class.active]="writing()"
+  [class.sent]="justSent()"
+  aria-label="Написати лист у майбутнє"
+  (click)="start()"
+  (mouseenter)="hover.set(true)"
+  (mouseleave)="hover.set(false)"
+  (focus)="hover.set(true)"
+  (blur)="hover.set(false)"
+>
+  <app-envelope variant="paper" [open]="hover() || writing()" />
+  <span class="tip" aria-hidden="true">
+    @if (justSent()) {
+      <strong>Лист у дорозі</strong>
+      <span>Прийде точно в обраний час</span>
+    } @else {
+      <strong>Лист у майбутнє</strong>
+      <span>
+        @if (partner(); as p) {
+          Для {{ p.nameGenitive }} — відкриється тоді, коли скажеш
+        } @else {
+          Відкриється тоді, коли скажеш
+        }
+      </span>
+    }
+  </span>
+</button>
+
+@if (writing()) {
+  <div class="overlay" [class.leaving]="leaving()" (click)="finish()">
+    <form
+      #sheet
+      class="sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Лист у майбутнє"
+      (click)="$event.stopPropagation()"
+      (submit)="$event.preventDefault(); send()"
+    >
+      <button type="button" class="close" aria-label="Закрити" (click)="finish()">✕</button>
+      <p class="to">
+        @if (partner(); as p) {
+          Для {{ p.nameGenitive }}
+        } @else {
+          Лист у майбутнє
+        }
+      </p>
+      <textarea
+        class="paper"
+        maxlength="5000"
+        placeholder="Напиши те, що хочеш сказати колись потім…"
+        [value]="text()"
+        (input)="onText($event)"
+      ></textarea>
+      <div class="bottom">
+        <label class="when">
+          <span>Прийде</span>
+          <input type="datetime-local" required [min]="minWhen()" [value]="when()" (input)="onWhen($event)" />
+        </label>
+        <button type="submit" class="btn btn-primary send" [disabled]="!canSend()">
+          {{ sending() ? 'Надсилаю…' : 'Надіслати' }}
+        </button>
+      </div>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+    </form>
+  </div>
+}

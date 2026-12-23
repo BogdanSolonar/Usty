@@ -22,6 +22,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.planning.backend.dto.date.CompleteRequest;
 import com.planning.backend.dto.date.DateResponse;
+import com.planning.backend.dto.date.PlaceRequest;
 import com.planning.backend.dto.date.PlanRequest;
 import com.planning.backend.entity.Couple;
 import com.planning.backend.entity.DateIdea;
@@ -114,7 +115,7 @@ class DateServiceTest {
 
         assertConflict(() -> service.plan(10L, plan));
         assertConflict(() -> service.cancelPlan(10L));
-        assertConflict(() -> service.complete(10L, new CompleteRequest(LocalDate.now())));
+        assertConflict(() -> service.complete(10L, new CompleteRequest(LocalDate.now(), null)));
         assertConflict(() -> service.delete(10L));
         assertThat(secretDate.getTitle()).isEqualTo("Вечеря на даху");
         assertThat(secretDate.getStatus()).isEqualTo(DateStatus.PLANNED);
@@ -124,7 +125,7 @@ class DateServiceTest {
     void completingRevealsTheSecret() {
         login(bodya);
 
-        DateResponse done = service.complete(10L, new CompleteRequest(LocalDate.now()));
+        DateResponse done = service.complete(10L, new CompleteRequest(LocalDate.now(), null));
 
         assertThat(done.status()).isEqualTo(DateStatus.COMPLETED);
         assertThat(done.secret()).isFalse();
@@ -139,6 +140,42 @@ class DateServiceTest {
 
         assertThat(planned.secret()).isTrue();
         verify(notifications).datePlanned(argThat(p -> p.secret() && p.title().equals("Кіно")), any());
+    }
+
+    @Test
+    void partnerNoteIsVisibleOnlyAfterWritingYourOwn() {
+        idea.setStatus(DateStatus.COMPLETED);
+        idea.setCompletedAt(LocalDate.now());
+
+        login(bodya);
+        DateResponse afterBodya = service.writeNote(11L, "  Твій сміх  ");
+        assertThat(afterBodya.notes()).extracting(n -> n.text()).containsExactly("Твій сміх");
+        verify(notifications).send(argThat(t -> t.contains("Бодя написав записку") && !t.contains("Твій сміх")), any());
+
+        login(marichka);
+        DateResponse marichkaBefore = service.get(11L);
+        assertThat(marichkaBefore.notes()).isEmpty(); // записки Боді ще не видно
+        assertThat(marichkaBefore.partnerNoteWaiting()).isTrue();
+
+        DateResponse marichkaAfter = service.writeNote(11L, "Захід сонця");
+        assertThat(marichkaAfter.notes()).extracting(n -> n.text()).containsExactly("Захід сонця", "Твій сміх");
+        assertThat(marichkaAfter.partnerNoteWaiting()).isFalse();
+        verify(notifications).send(argThat(t -> t.contains("Марічка теж написала")), any());
+
+        DateResponse edited = service.writeNote(11L, "Захід сонця над морем");
+        assertThat(edited.notes()).hasSize(2);
+        assertThat(idea.getNotes()).hasSize(2);
+    }
+
+    @Test
+    void notesAndPlaceOnlyForCompletedDates() {
+        login(bodya);
+        assertConflict(() -> service.writeNote(11L, "Рано"));
+        assertConflict(() -> service.setPlace(11L, new PlaceRequest(49.84, 24.03)));
+
+        DateResponse done = service.complete(11L, new CompleteRequest(LocalDate.now(), new PlaceRequest(49.84, 24.03)));
+        assertThat(done.latitude()).isEqualTo(49.84);
+        assertThat(service.setPlace(11L, new PlaceRequest(null, null)).latitude()).isNull();
     }
 
     private void login(User user) {

@@ -26,3 +26,11 @@ export function timeAgo(iso: string | null, now = Date.now()): string {
   const days = Math.floor(hours / 24);
   return days < 30 ? `${days} дн. тому` : `${Math.floor(days / 30)} міс. тому`;
 }
+
+// Скільки днів від дати from до дати to ("2026-10-10" -> "2026-12-23" = 74); рахуємо в UTC,
+// щоб перехід на літній час не "з'їдав" день
+export function daysBetween(from: string, to: string): number {
+  const [y1, m1, d1] = from.split('-').map(Number);
+  const [y2, m2, d2] = to.split('-').map(Number);
+  return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86_400_000);
+}

@@ -80,6 +80,18 @@ public class DateIdea {
     @OrderBy("uploadedAt ASC")
     private List<DatePhoto> photos = new ArrayList<>();
 
+    // Де відбулося (точка на мапі побачень); null — місце не вказане
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
+
+    // записки "що сподобалося найбільше" (по одній від кожного); видаляються разом із побаченням
+    @OneToMany(mappedBy = "date", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("createdAt ASC")
+    private List<DateNote> notes = new ArrayList<>();
+
     @PrePersist
     void onCreate() {
         if (createdAt == null) {
@@ -189,5 +201,23 @@ public class DateIdea {
 
     public List<DatePhoto> getPhotos() {
         return photos;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    // Обидві координати разом: або точка, або нічого
+    public void setPlace(Double latitude, Double longitude) {
+        this.latitude = latitude;
+        this.longitude = longitude;
+    }
+
+    public List<DateNote> getNotes() {
+        return notes;
     }
 }

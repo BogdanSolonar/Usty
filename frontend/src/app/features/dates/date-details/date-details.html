@@ -51,6 +51,15 @@
             {{ who.name }} {{ plannedVerb(who) }}
           </span>
         }
+        <span class="place-line">
+          @if (d.latitude != null) {
+            <span class="place-dot" aria-hidden="true"></span> Місце позначене на мапі
+            <button type="button" class="btn btn-ghost btn-sm" (click)="placing.set(true)">Змінити місце</button>
+          } @else {
+            <span class="muted">Місце ще не позначене</span>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="placing.set(true)">Вказати на мапі</button>
+          }
+        </span>
       </div>
     }
   </div>
@@ -72,6 +81,7 @@
       }
       <app-photo-uploader [dateId]="d.id" [withButton]="true" (uploaded)="onPhotoUploaded($event)" />
     </section>
+    <app-date-notes [date]="d" (changed)="onUpdated($event)" />
   }
 
   @if (error()) {
@@ -82,6 +92,11 @@
     <button detailsActions class="btn btn-success" type="button" (click)="completing.set(true)">✓ Реалізовано</button>
   }
 </app-entry-details>
+
+<!-- Місце на мапі для реалізованого -->
+@if (placing()) {
+  <app-place-dialog [date]="d" (closed)="placing.set(false)" (saved)="placing.set(false); onUpdated($event)" />
+}
 
 <!-- "Реалізовано" — окреме вікно поверх цього -->
 @if (completing()) {

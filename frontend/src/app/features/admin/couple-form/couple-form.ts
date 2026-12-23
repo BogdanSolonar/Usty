@@ -4,6 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Couple, PartnerForm } from '../../../core/models/admin.model';
 import { AdminService } from '../../../core/services/admin.service';
 import { Modal } from '../../../shared/modal/modal';
+import { todayIso } from '../../../shared/utils/dates';
 
 // Форма "Нова пара": хлопець і дівчина.
 // Для кожного: ім'я (обов'язково), "чий?" для підписів, колір-маркер, пароль (порожньо — згенерується).
@@ -22,6 +23,8 @@ export class CoupleForm {
 
   he: PartnerForm = { name: '', nameGenitive: '', color: '#3b82f6', password: '' };
   she: PartnerForm = { name: '', nameGenitive: '', color: '#ec4899', password: '' };
+  togetherSince = ''; // "наша дата" — обов'язкова: з неї лічильник і красиві дати
+  readonly today = todayIso();
 
   readonly partners = [
     { key: 'he' as const, title: 'Хлопець', namePlaceholder: 'Андрій', genitivePlaceholder: 'Андрія' },
@@ -36,7 +39,7 @@ export class CoupleForm {
   }
 
   canSave(): boolean {
-    return !!this.he.name.trim() && !!this.she.name.trim() && !this.saving();
+    return !!this.he.name.trim() && !!this.she.name.trim() && !!this.togetherSince && !this.saving();
   }
 
   // Ті самі правила, що й на бекенді — щоб підказати одразу, без запиту
@@ -56,7 +59,7 @@ export class CoupleForm {
     }
     this.saving.set(true);
     this.error.set('');
-    this.adminService.create({ he: this.he, she: this.she }).subscribe({
+    this.adminService.create({ he: this.he, she: this.she, togetherSince: this.togetherSince }).subscribe({
       next: (couple) => this.created.emit(couple),
       error: (err: HttpErrorResponse) => {
         this.saving.set(false);
